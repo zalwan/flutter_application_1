@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_1/main.dart';
+import 'package:flutter_application_1/media/player_widgets.dart';
 
 void main() {
   testWidgets('home shows student identity and opens the audio module', (
@@ -58,5 +59,22 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Latitude'), findsNothing);
+  });
+
+  testWidgets('elapsed time remains visible when total duration is unknown', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: PlaybackProgress(
+            position: Duration(seconds: 6),
+            duration: Duration.zero,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('00:06'), findsOneWidget);
+    expect(find.text('--:--'), findsOneWidget);
   });
 }

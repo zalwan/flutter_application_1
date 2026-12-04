@@ -66,7 +66,11 @@ class _AudioPageState extends State<AudioPage> {
               AudioStatus.complete => 'Pemutaran selesai',
             }),
             const SizedBox(height: 20),
-            PlaybackProgress(position: vm.position, duration: vm.duration),
+            PlaybackProgress(
+              position: vm.position,
+              duration: vm.duration,
+              playing: playing,
+            ),
             const SizedBox(height: 13),
             Wrap(
               spacing: 8,

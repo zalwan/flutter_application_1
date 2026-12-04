@@ -78,6 +78,7 @@ class _VideoPageState extends State<VideoPage> {
             PlaybackProgress(
               position: playback?.position ?? Duration.zero,
               duration: playback?.duration ?? Duration.zero,
+              playing: playing,
             ),
             const SizedBox(height: 13),
             Wrap(

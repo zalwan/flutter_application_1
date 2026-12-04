@@ -128,10 +128,12 @@ class PlaybackProgress extends StatelessWidget {
     super.key,
     required this.position,
     required this.duration,
+    this.playing = false,
   });
 
   final Duration position;
   final Duration duration;
+  final bool playing;
 
   String _format(Duration time) {
     final minutes = time.inMinutes.remainder(60).toString().padLeft(2, '0');
@@ -143,13 +145,14 @@ class PlaybackProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = duration.inMilliseconds > 0
-        ? (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0)
-        : 0.0;
+    final hasDuration = duration > Duration.zero;
+    final progress = hasDuration
+        ? (position.inMicroseconds / duration.inMicroseconds).clamp(0.0, 1.0)
+        : null;
     return Column(
       children: [
         LinearProgressIndicator(
-          value: progress,
+          value: progress ?? (playing ? null : 0.0),
           minHeight: 7,
           borderRadius: BorderRadius.circular(8),
           semanticsLabel: 'Progres pemutaran',
@@ -163,8 +166,10 @@ class PlaybackProgress extends StatelessWidget {
               semanticsLabel: 'Posisi ${_format(position)}',
             ),
             Text(
-              _format(duration),
-              semanticsLabel: 'Durasi ${_format(duration)}',
+              hasDuration ? _format(duration) : '--:--',
+              semanticsLabel: hasDuration
+                  ? 'Durasi ${_format(duration)}'
+                  : 'Durasi belum diketahui',
             ),
           ],
         ),

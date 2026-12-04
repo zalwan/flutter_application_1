@@ -36,8 +36,9 @@ class AudioViewModel extends ChangeNotifier {
         _notify();
       }, onError: (_) => _showError()),
       model.completions.listen((_) {
+        if (error != null) return;
         status = AudioStatus.complete;
-        position = duration;
+        if (duration > Duration.zero) position = duration;
         _notify();
       }, onError: (_) => _showError()),
     ]);
@@ -51,13 +52,19 @@ class AudioViewModel extends ChangeNotifier {
   }
 
   Future<void> select(MediaSource next) => _run(() async {
-    await _model?.stop();
+    await _closePlayer();
     source = next;
     status = AudioStatus.ready;
     position = duration = Duration.zero;
   });
 
   Future<void> play() => _run(() async {
+    if (status == AudioStatus.ready && _model != null) {
+      await _closePlayer();
+      if (_disposed) return;
+      position = duration = Duration.zero;
+    }
+
     final model = _model ??= _openPlayer();
     if (status == AudioStatus.paused) {
       await model.resume();
@@ -65,7 +72,7 @@ class AudioViewModel extends ChangeNotifier {
       position = Duration.zero;
       await model.play(source);
     }
-    status = AudioStatus.playing;
+    if (error == null) status = AudioStatus.playing;
   });
 
   Future<void> pause() => _run(() async {
@@ -98,13 +105,19 @@ class AudioViewModel extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  Future<void> _closePlayer() async {
+    final model = _model;
+    _model = null;
+    final cancellations = _subscriptions.map((item) => item.cancel()).toList();
+    _subscriptions.clear();
+    await Future.wait(cancellations);
+    await model?.dispose();
+  }
+
   @override
   void dispose() {
     _disposed = true;
-    for (final subscription in _subscriptions) {
-      unawaited(subscription.cancel());
-    }
-    unawaited(_model?.dispose());
+    unawaited(_closePlayer());
     super.dispose();
   }
 }
