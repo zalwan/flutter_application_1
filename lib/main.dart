@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'audio/audio_page.dart';
+import 'maps/maps_page.dart';
 import 'video/video_page.dart';
 
 void main() => runApp(const MyApp());
@@ -120,6 +121,13 @@ class HomePage extends StatelessWidget {
               icon: Icons.ondemand_video_outlined,
               tint: Color(0xFFDCE9F1),
               page: VideoPage(),
+            ),
+            const ModuleTile(
+              title: 'Maps & GPS',
+              subtitle: 'Lihat posisi di peta dan koordinat',
+              icon: Icons.map_outlined,
+              tint: Color(0xFFD9ECE2),
+              page: MapsPage(),
             ),
           ],
         ),

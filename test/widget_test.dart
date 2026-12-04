@@ -36,4 +36,27 @@ void main() {
       expect(find.text('klip.mp4'), findsOneWidget);
     },
   );
+
+  testWidgets('maps waits for an explicit request before checking GPS', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.scrollUntilVisible(find.text('Maps & GPS'), 100);
+    await tester.tap(find.text('Maps & GPS'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Lokasi saya'),
+      120,
+      scrollable: find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('Lokasi saya'), findsOneWidget);
+    expect(
+      find.text('Izin lokasi diminta saat tombol ditekan.'),
+      findsOneWidget,
+    );
+    expect(find.text('Latitude'), findsNothing);
+  });
 }
