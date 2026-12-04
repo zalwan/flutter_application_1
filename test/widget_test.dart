@@ -13,4 +13,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BackButton), findsOneWidget);
   });
+
+  testWidgets(
+    'video accepts a direct HTTPS source and explains invalid input',
+    (tester) async {
+      await tester.pumpWidget(const MyApp());
+      await tester.tap(find.text('Video Player'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('URL'), 150);
+      await tester.tap(find.text('URL'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'invalid');
+      await tester.tap(find.text('Buka'));
+      await tester.pumpAndSettle();
+      expect(find.text('Masukkan URL HTTPS yang valid.'), findsOneWidget);
+      await tester.enterText(
+        find.byType(TextField),
+        'https://example.org/video/klip.mp4',
+      );
+      await tester.tap(find.text('Buka'));
+      await tester.pumpAndSettle();
+      expect(find.text('klip.mp4'), findsOneWidget);
+    },
+  );
 }

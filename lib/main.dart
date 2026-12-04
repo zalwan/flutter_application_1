@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'audio/audio_page.dart';
+import 'video/video_page.dart';
 
 void main() => runApp(const MyApp());
 
@@ -112,6 +113,13 @@ class HomePage extends StatelessWidget {
               icon: Icons.headphones,
               tint: Color(0xFFF3E4C4),
               page: AudioPage(),
+            ),
+            const ModuleTile(
+              title: 'Video Player',
+              subtitle: 'Putar dan jeda video',
+              icon: Icons.ondemand_video_outlined,
+              tint: Color(0xFFDCE9F1),
+              page: VideoPage(),
             ),
           ],
         ),
