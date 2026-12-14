@@ -43,3 +43,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Submission artifacts (APK/ZIP pengumpulan) — hasil build, bukan source
+/dist/
+
+# Brief UAS dari dosen — referensi lokal, bukan source aplikasi
+/FINAL - UAS PROJECT_MOBILE PROGRAMMING*.pdf

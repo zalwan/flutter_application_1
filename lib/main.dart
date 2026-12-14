@@ -1,122 +1,205 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'core/constants/app_constants.dart';
+import 'core/theme/app_theme.dart';
+import 'data/app_database.dart';
+import 'repositories/local_session_repository.dart';
+import 'repositories/settings_repository.dart';
+import 'repositories/supabase_session_repository.dart';
+import 'services/audio_service.dart';
+import 'services/fcm_service.dart';
+import 'services/location_service.dart';
+import 'services/notification_service.dart';
+import 'services/timer_service.dart';
+import 'viewmodels/auth_viewmodel.dart';
+import 'viewmodels/history_viewmodel.dart';
+import 'viewmodels/settings_viewmodel.dart';
+import 'viewmodels/task_viewmodel.dart';
+import 'viewmodels/timer_viewmodel.dart';
+import 'views/home_view.dart';
+import 'views/login_view.dart';
+
+/// Composition root aplikasi UAS Pomodoro (Rizal Suryawan, 241011750067).
+///
+/// Alur program (siap dijelaskan ke dosen):
+/// 1. Inisialisasi binding, locale tanggal Indonesia, notifikasi lokal.
+/// 2. Supabase & Firebase diinisialisasi *bila* kredensial tersedia:
+///    tanpa kredensial aplikasi tetap berjalan penuh dalam mode demo lokal
+///    (local-first), sehingga APK selalu bisa didemokan offline.
+/// 3. Repository (Drift + SharedPreferences) dibuat, lalu ViewModel
+///    di-inject ke View melalui [MultiProvider].
+/// 4. Root widget memilih LoginView / HomeView berdasarkan sesi akun.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('id_ID');
+
+  final prefs = await SharedPreferences.getInstance();
+
+  final supabaseConfigured = AppConstants.hasSupabaseConfig;
+  if (supabaseConfigured) {
+    await Supabase.initialize(
+      url: AppConstants.supabaseUrlFromDefine,
+      publishableKey: AppConstants.supabaseAnonKeyFromDefine,
+    );
+  }
+
+  var firebaseReady = false;
+  try {
+    await Firebase.initializeApp();
+    firebaseReady = true;
+  } catch (_) {
+    // google-services.json belum tersedia: FCM nonaktif, app tetap jalan.
+    firebaseReady = false;
+  }
+
+  final db = AppDatabase.local();
+  final localRepository = LocalSessionRepository(db);
+  final settingsRepository = SettingsRepository(prefs);
+
+  final notificationService = NotificationService();
+  await notificationService.init(onTap: (_) {});
+
+  final audioService = AudioService();
+  await audioService.init();
+
+  final fcmService = FcmService();
+  if (firebaseReady) {
+    await fcmService.init(
+      onTokenRefresh: (token) async {
+        if (!supabaseConfigured) return;
+        final authUser = Supabase.instance.client.auth.currentUser;
+        if (authUser != null) {
+          await SupabaseSyncService(
+            localRepository,
+          ).registerDeviceToken(userId: authUser.id, token: token);
+        }
+      },
+    );
+  }
+
+  SupabaseSyncService? syncService;
+  if (supabaseConfigured) {
+    syncService = SupabaseSyncService(localRepository);
+  }
+
+  final authViewModel = AuthViewModel(
+    supabaseConfigured: supabaseConfigured,
+    prefs: prefs,
+  );
+  await authViewModel.restoreSession();
+
+  runApp(
+    PomodoroApp(
+      prefs: prefs,
+      localRepository: localRepository,
+      settingsRepository: settingsRepository,
+      notificationService: notificationService,
+      audioService: audioService,
+      fcmService: fcmService,
+      authViewModel: authViewModel,
+      syncService: syncService,
+      supabaseConfigured: supabaseConfigured,
+    ),
+  );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class PomodoroApp extends StatelessWidget {
+  const PomodoroApp({
+    super.key,
+    required this.prefs,
+    required this.localRepository,
+    required this.settingsRepository,
+    required this.notificationService,
+    required this.audioService,
+    required this.fcmService,
+    required this.authViewModel,
+    required this.syncService,
+    required this.supabaseConfigured,
+  });
 
-  // This widget is the root of your application.
+  final SharedPreferences prefs;
+  final LocalSessionRepository localRepository;
+  final SettingsRepository settingsRepository;
+  final NotificationService notificationService;
+  final AudioService audioService;
+  final FcmService fcmService;
+  final AuthViewModel authViewModel;
+  final SupabaseSyncService? syncService;
+  final bool supabaseConfigured;
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    return MultiProvider(
+      providers: [
+        Provider<LocalSessionRepository>.value(value: localRepository),
+        Provider<SettingsRepository>.value(value: settingsRepository),
+        Provider<NotificationService>.value(value: notificationService),
+        Provider<AudioService>.value(value: audioService),
+        Provider<FcmService>.value(value: fcmService),
+        Provider<SupabaseSyncService?>.value(value: syncService),
+        ChangeNotifierProvider<AuthViewModel>.value(value: authViewModel),
+        ChangeNotifierProvider<TimerViewModel>(
+          create: (_) => TimerViewModel(
+            timerService: TimerService(),
+            repository: localRepository,
+            settingsRepository: settingsRepository,
+            notificationService: notificationService,
+            audioService: audioService,
+            locationService: LocationService(),
+            currentUserId: () => authViewModel.effectiveUserId,
+          ),
+        ),
+        ChangeNotifierProvider<HistoryViewModel>(
+          create: (_) => HistoryViewModel(localRepository),
+        ),
+        ChangeNotifierProvider<TaskViewModel>(
+          create: (_) => TaskViewModel(
+            localRepository,
+            currentUserId: () => authViewModel.effectiveUserId,
+          ),
+        ),
+        ChangeNotifierProvider<SettingsViewModel>(
+          create: (context) => SettingsViewModel(
+            repository: settingsRepository,
+            timerViewModel: context.read<TimerViewModel>(),
+          ),
+        ),
+      ],
+      child: const _AuthGate(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+/// Memilih layar login atau beranda berdasarkan status akun.
+class _AuthGate extends StatelessWidget {
+  const _AuthGate();
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
+    final auth = context.watch<AuthViewModel>();
+
+    // Sinkronisasi local-first saat pengguna berhasil login ke Supabase.
+    final syncService = context.read<SupabaseSyncService?>();
+    if (syncService != null && auth.isSignedIn && !auth.isDemoMode) {
+      final userId = auth.userId;
+      if (userId != null) {
+        syncService.pullFromCloud(userId: userId);
+        syncService.pushUnsynced();
+      }
+    }
+
+    return MaterialApp(
+      title: AppConstants.appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.dark(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.dark,
+      home: auth.isSignedIn ? const HomeView() : const LoginView(),
     );
   }
 }
