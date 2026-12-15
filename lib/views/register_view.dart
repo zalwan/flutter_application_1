@@ -34,6 +34,15 @@ class _RegisterViewState extends State<RegisterView> {
       password: _passwordController.text,
     );
     if (!mounted) return;
+    if (auth.notice != null) {
+      // Registrasi sukses menunggu konfirmasi email (belum ada sesi):
+      // tampilkan sebagai info, lalu kembali ke login untuk masuk.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(auth.notice!), duration: const Duration(seconds: 5)),
+      );
+      Navigator.of(context).pop();
+      return;
+    }
     if (ok) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Registrasi berhasil. Selamat datang!')),
@@ -87,7 +96,9 @@ class _RegisterViewState extends State<RegisterView> {
                     if (value == null || value.trim().isEmpty) {
                       return 'Email wajib diisi';
                     }
-                    if (!value.contains('@')) return 'Format email tidak valid';
+                    if (!AuthViewModel.isValidEmail(value)) {
+                      return 'Format email tidak valid';
+                    }
                     return null;
                   },
                 ),
@@ -123,6 +134,9 @@ class _RegisterViewState extends State<RegisterView> {
                     prefixIcon: Icon(Icons.lock_reset_rounded),
                   ),
                   validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Konfirmasi wajib diisi';
+                    }
                     if (value != _passwordController.text) {
                       return 'Konfirmasi tidak cocok';
                     }

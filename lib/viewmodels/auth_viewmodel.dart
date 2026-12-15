@@ -21,12 +21,18 @@ class AuthViewModel extends ChangeNotifier {
 
   bool _isLoading = false;
   String? _error;
+  String? _notice;
   String? _userId;
   String? _email;
   bool _isDemoMode = false;
 
   bool get isLoading => _isLoading;
   String? get error => _error;
+
+  /// Pesan sukses non-sesi, misalnya registrasi menunggu konfirmasi email.
+  /// Dipisah dari [_error] agar UI menampilkannya sebagai informasi,
+  /// bukan kegagalan.
+  String? get notice => _notice;
   String? get userId => _userId;
   String? get email => _email;
   bool get isDemoMode => _isDemoMode;
@@ -80,13 +86,16 @@ class AuthViewModel extends ChangeNotifier {
         await _signInDemo(email);
       }
       _error = null;
+      _notice = null;
       notifyListeners();
       return true;
     } on AuthException catch (e) {
-      _error = e.message;
+      _error = _localizeAuthError(e);
+      _notice = null;
       return false;
     } catch (_) {
       _error = 'Tidak dapat terhubung. Periksa koneksi internet Anda.';
+      _notice = null;
       return false;
     } finally {
       _setLoading(false);
@@ -106,23 +115,52 @@ class AuthViewModel extends ChangeNotifier {
           _userId = user.id;
           _email = user.email ?? email.trim();
           _isDemoMode = false;
+          _notice = null;
+        } else if (user != null) {
+          // Konfirmasi email aktif: akun dibuat, tapi belum ada sesi.
+          // Ini BUKAN error — jangan tampilkan sebagai kegagalan.
+          _error = null;
+          _notice =
+              'Registrasi berhasil. Cek email untuk konfirmasi, lalu masuk.';
+          notifyListeners();
+          return true;
         } else {
-          _error =
-              'Registrasi berhasil. Silakan login (cek email konfirmasi bila aktif).';
+          _error = 'Registrasi gagal. Coba lagi beberapa saat.';
+          _notice = null;
           return false;
         }
       } else {
         await _signInDemo(email);
+        _notice = null;
       }
       _error = null;
       notifyListeners();
       return true;
     } on AuthException catch (e) {
-      _error = e.message;
+      _error = _localizeAuthError(e);
+      _notice = null;
       return false;
     } catch (_) {
       _error = 'Registrasi gagal. Coba lagi beberapa saat.';
+      _notice = null;
       return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  /// Masuk sebagai tamu demo lokal secara eksplisit, tanpa pernah
+  /// menyentuh Supabase Auth — jadi tetap berhasil meski Supabase sudah
+  /// terkonfigurasi (sebelumnya jalur ini ikut login cloud dan gagal
+  /// dengan "Invalid login credentials").
+  Future<bool> signInAsGuestDemo() async {
+    _setLoading(true);
+    try {
+      await _signInDemo('rizal.demo@uas.unpam.ac.id');
+      _error = null;
+      _notice = null;
+      notifyListeners();
+      return true;
     } finally {
       _setLoading(false);
     }
@@ -139,15 +177,61 @@ class AuthViewModel extends ChangeNotifier {
       _email = null;
       _isDemoMode = false;
       _error = null;
+      _notice = null;
       notifyListeners();
     } catch (_) {
       // Tetap bersihkan state lokal.
       _userId = null;
       _email = null;
+      _isDemoMode = false;
+      _error = null;
+      _notice = null;
       notifyListeners();
     } finally {
       _setLoading(false);
     }
+  }
+
+  /// Format email pragmatis (lokal@domain.tld) untuk validator form.
+  /// Dipakai bersama oleh login & register agar konsisten.
+  static bool isValidEmail(String? value) {
+    if (value == null) return false;
+    final v = value.trim();
+    return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(v);
+  }
+
+  /// Terjemahkan error Supabase Auth ke pesan Indonesia yang ramah.
+  /// Jangan teruskan `e.message` mentah (Inggris, teknis) ke UI —
+  /// itulah yang menghasilkan "email rate limit exceeded" di layar.
+  static String _localizeAuthError(AuthException e) {
+    final raw = '${e.code ?? ''} ${e.message}'.toLowerCase();
+    if (raw.contains('rate limit') ||
+        raw.contains('over_email_send_rate_limit') ||
+        raw.contains('too_many_requests')) {
+      return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+    }
+    if (raw.contains('user_already_exists') ||
+        raw.contains('email_exists') ||
+        (raw.contains('already') && raw.contains('registered')) ||
+        raw.contains('already exists')) {
+      return 'Email sudah terdaftar. Silakan masuk dengan akun tersebut.';
+    }
+    if (raw.contains('invalid login credentials') ||
+        raw.contains('invalid_credentials')) {
+      return 'Email atau kata sandi salah.';
+    }
+    if (raw.contains('email not confirmed')) {
+      return 'Email belum dikonfirmasi. Cek inbox email, lalu masuk lagi.';
+    }
+    if (raw.contains('weak_password') || raw.contains('password should')) {
+      return 'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.';
+    }
+    if (raw.contains('invalid email') ||
+        raw.contains('email_address_invalid') ||
+        raw.contains('validation_failed')) {
+      return 'Format email tidak valid.';
+    }
+    return 'Tidak dapat melanjutkan. Periksa email dan kata sandi, lalu coba lagi.';
   }
 
   Future<void> _signInDemo(String email) async {
@@ -165,6 +249,7 @@ class AuthViewModel extends ChangeNotifier {
 
   void clearError() {
     _error = null;
+    _notice = null;
     notifyListeners();
   }
 }

@@ -43,16 +43,8 @@ class _LoginViewState extends State<LoginView> {
 
   Future<void> _continueAsGuest() async {
     final auth = context.read<AuthViewModel>();
-    final ok = await auth.signIn(
-      email: 'rizal.demo@uas.unpam.ac.id',
-      password: 'demo1234',
-    );
-    if (!mounted) return;
-    if (!ok && auth.error != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(auth.error!)));
-    }
+    // Guest demo selalu lokal — jangan login ke Supabase.
+    await auth.signInAsGuestDemo();
   }
 
   @override
@@ -132,7 +124,7 @@ class _LoginViewState extends State<LoginView> {
                         if (value == null || value.trim().isEmpty) {
                           return 'Email wajib diisi';
                         }
-                        if (!value.contains('@')) {
+                        if (!AuthViewModel.isValidEmail(value)) {
                           return 'Format email tidak valid';
                         }
                         return null;

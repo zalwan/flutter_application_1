@@ -1,8 +1,10 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+
 
 /// Notifikasi lokal terjadwal saat sesi Pomodoro selesai.
 ///
@@ -16,6 +18,7 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _plugin;
 
   static const int sessionNotificationId = 1001;
+  static const int fcmNotificationId = 1002;
   static const String channelId = 'pomodoro_session';
   static const String channelName = 'Sesi Pomodoro';
 
@@ -62,6 +65,39 @@ class NotificationService {
       return await android.requestNotificationsPermission() ?? true;
     } catch (_) {
       return false;
+    }
+  }
+
+  /// Tampilkan pesan FCM yang tiba saat app foreground sebagai notifikasi
+  /// lokal (channel yang sama, tanpa suara khusus).
+  ///
+  /// Tanpa ini, pesan foreground hanya ter-log di `FcmService.onMessage`
+  /// dan tidak terlihat pengguna. Pesan data-only memakai `data.title/body`.
+  Future<void> showFcmMessage(RemoteMessage message) async {
+    if (!_initialized) await init();
+    final title =
+        message.notification?.title ?? message.data['title']?.toString() ?? 'Pesan baru';
+    final body =
+        message.notification?.body ?? message.data['body']?.toString() ?? '';
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        channelId,
+        channelName,
+        channelDescription: 'Pesan FCM dan pengingat sesi Pomodoro',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+    );
+    try {
+      await _plugin.show(
+        id: fcmNotificationId,
+        title: title,
+        body: body,
+        notificationDetails: details,
+        payload: 'fcm_message',
+      );
+    } catch (e) {
+      debugPrint('NotificationService.showFcmMessage gagal: $e');
     }
   }
 

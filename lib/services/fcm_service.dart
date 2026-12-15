@@ -33,6 +33,10 @@ class FcmService {
   String? get token => _token;
 
   /// Panggil setelah Firebase.initializeApp() berhasil di main().
+  ///
+  /// [onForegroundMessage] menerima pesan saat app terbuka; [onTokenRefresh]
+  /// dipanggil untuk token awal dan setiap refresh. Pendaftar token ke
+  /// Supabase ditangani main() lewat callback ini + saat login berubah.
   Future<void> init({
     void Function(RemoteMessage message)? onForegroundMessage,
     void Function(String token)? onTokenRefresh,
@@ -47,6 +51,8 @@ class FcmService {
       );
       if (settings.authorizationStatus == AuthorizationStatus.denied) {
         debugPrint('FCM: izin notifikasi ditolak pengguna.');
+        _available = false;
+        return;
       }
 
       // ignore: deprecated_member_use

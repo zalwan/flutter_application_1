@@ -68,23 +68,31 @@ Future<void> main() async {
   await audioService.init();
 
   final fcmService = FcmService();
-  if (firebaseReady) {
-    await fcmService.init(
-      onTokenRefresh: (token) async {
-        if (!supabaseConfigured) return;
-        final authUser = Supabase.instance.client.auth.currentUser;
-        if (authUser != null) {
-          await SupabaseSyncService(
-            localRepository,
-          ).registerDeviceToken(userId: authUser.id, token: token);
-        }
-      },
-    );
-  }
 
   SupabaseSyncService? syncService;
   if (supabaseConfigured) {
     syncService = SupabaseSyncService(localRepository);
+  }
+
+  // Kirim token FCM ke Supabase untuk user yang sedang login.
+  // Token bisa didapat sebelum login, jadi registration tidak hanya
+  // bergantung pada onTokenRefresh saat init — lihat juga _AuthGate,
+  // yang memanggil ulang saat userId berubah.
+  Future<void> registerTokenForCurrentUser() async {
+    if (!supabaseConfigured || syncService == null) return;
+    final token = fcmService.token ?? await fcmService.getToken();
+    final authUser = Supabase.instance.client.auth.currentUser;
+    if (token != null && authUser != null) {
+      await syncService.registerDeviceToken(userId: authUser.id, token: token);
+    }
+  }
+
+  if (firebaseReady) {
+    await fcmService.init(
+      onForegroundMessage: (message) =>
+          notificationService.showFcmMessage(message),
+      onTokenRefresh: (_) => registerTokenForCurrentUser(),
+    );
   }
 
   final authViewModel = AuthViewModel(
@@ -103,6 +111,7 @@ Future<void> main() async {
       fcmService: fcmService,
       authViewModel: authViewModel,
       syncService: syncService,
+      onAuthChanged: registerTokenForCurrentUser,
       supabaseConfigured: supabaseConfigured,
     ),
   );
@@ -119,6 +128,7 @@ class PomodoroApp extends StatelessWidget {
     required this.fcmService,
     required this.authViewModel,
     required this.syncService,
+    required this.onAuthChanged,
     required this.supabaseConfigured,
   });
 
@@ -130,6 +140,7 @@ class PomodoroApp extends StatelessWidget {
   final FcmService fcmService;
   final AuthViewModel authViewModel;
   final SupabaseSyncService? syncService;
+  final Future<void> Function() onAuthChanged;
   final bool supabaseConfigured;
 
   @override
@@ -170,14 +181,20 @@ class PomodoroApp extends StatelessWidget {
           ),
         ),
       ],
-      child: const _AuthGate(),
+      child: _AuthGate(onAuthChanged: onAuthChanged),
     );
   }
 }
 
 /// Memilih layar login atau beranda berdasarkan status akun.
 class _AuthGate extends StatelessWidget {
-  const _AuthGate();
+  const _AuthGate({required this.onAuthChanged});
+
+  final Future<void> Function() onAuthChanged;
+
+  // Berubah bersama userId agar token FCM dikirim ulang saat login
+  // sesudahnya (token mungkin sudah didapat sebelum login).
+  static String? _lastUserId;
 
   @override
   Widget build(BuildContext context) {
@@ -190,6 +207,10 @@ class _AuthGate extends StatelessWidget {
       if (userId != null) {
         syncService.pullFromCloud(userId: userId);
         syncService.pushUnsynced();
+        if (_lastUserId != userId) {
+          _lastUserId = userId;
+          onAuthChanged();
+        }
       }
     }
 
