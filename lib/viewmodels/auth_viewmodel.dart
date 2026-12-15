@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../core/constants/app_constants.dart';
 
 /// ViewModel akun pengguna.
 ///
@@ -16,6 +20,7 @@ class AuthViewModel extends ChangeNotifier {
 
   final bool _supabaseConfigured;
   final SharedPreferences? _prefs;
+  StreamSubscription<AuthState>? _authSubscription;
 
   static const String _localUserKey = 'uas_rizal.auth.localUser';
 
@@ -44,6 +49,7 @@ class AuthViewModel extends ChangeNotifier {
   /// Panggil saat app dibuka untuk memulihkan sesi Supabase / demo lokal.
   Future<void> restoreSession() async {
     if (_supabaseConfigured) {
+      _listenAuthChanges();
       try {
         final user = Supabase.instance.client.auth.currentUser;
         if (user != null) {
@@ -109,6 +115,7 @@ class AuthViewModel extends ChangeNotifier {
         final res = await Supabase.instance.client.auth.signUp(
           email: email.trim(),
           password: password,
+          emailRedirectTo: AppConstants.authRedirectUrl,
         );
         final user = res.user;
         if (user != null && res.session != null) {
@@ -121,7 +128,8 @@ class AuthViewModel extends ChangeNotifier {
           // Ini BUKAN error — jangan tampilkan sebagai kegagalan.
           _error = null;
           _notice =
-              'Registrasi berhasil. Cek email untuk konfirmasi, lalu masuk.';
+              'Registrasi berhasil. Buka email dan klik tautan konfirmasi — '
+              'aplikasi akan terbuka otomatis dan langsung masuk.';
           notifyListeners();
           return true;
         } else {
@@ -149,6 +157,39 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
+  /// Masuk atau daftar dengan akun Google melalui Supabase OAuth.
+  Future<void> signInWithGoogle() async {
+    _setLoading(true);
+    try {
+      if (!_supabaseConfigured) {
+        _error = 'Login Google memerlukan konfigurasi Supabase.';
+        _notice = null;
+        return;
+      }
+      final launched = await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: AppConstants.authRedirectUrl,
+        authScreenLaunchMode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        _error = 'Tidak dapat membuka halaman login Google.';
+        _notice = null;
+      } else {
+        _error = null;
+        _notice = null;
+      }
+    } on AuthException catch (e) {
+      _error = _localizeAuthError(e);
+      _notice = null;
+    } catch (_) {
+      _error =
+          'Tidak dapat membuka halaman login Google. Periksa koneksi internet Anda.';
+      _notice = null;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
   /// Masuk sebagai tamu demo lokal secara eksplisit, tanpa pernah
   /// menyentuh Supabase Auth — jadi tetap berhasil meski Supabase sudah
   /// terkonfigurasi (sebelumnya jalur ini ikut login cloud dan gagal
@@ -156,7 +197,7 @@ class AuthViewModel extends ChangeNotifier {
   Future<bool> signInAsGuestDemo() async {
     _setLoading(true);
     try {
-      await _signInDemo('rizal.demo@uas.unpam.ac.id');
+      await _signInDemo('demo@dikitlagi.app');
       _error = null;
       _notice = null;
       notifyListeners();
@@ -205,6 +246,19 @@ class AuthViewModel extends ChangeNotifier {
   /// itulah yang menghasilkan "email rate limit exceeded" di layar.
   static String _localizeAuthError(AuthException e) {
     final raw = '${e.code ?? ''} ${e.message}'.toLowerCase();
+    if (raw.contains('failed host lookup') ||
+        raw.contains('socketexception') ||
+        raw.contains('clientexception') ||
+        raw.contains('timed out') ||
+        raw.contains('connection') ||
+        raw.contains('network')) {
+      return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
+    }
+    if (raw.contains('invalid api key') ||
+        raw.contains('no api key') ||
+        raw.contains('invalid jwt')) {
+      return 'Konfigurasi Supabase tidak valid. Periksa URL dan API key.';
+    }
     if (raw.contains('rate limit') ||
         raw.contains('over_email_send_rate_limit') ||
         raw.contains('too_many_requests')) {
@@ -245,6 +299,34 @@ class AuthViewModel extends ChangeNotifier {
   void _setLoading(bool value) {
     _isLoading = value;
     notifyListeners();
+  }
+
+  /// Dengarkan perubahan sesi Supabase, termasuk hasil exchange deep link
+  /// konfirmasi email yang membuka aplikasi kembali.
+  void _listenAuthChanges() {
+    _authSubscription ??= Supabase.instance.client.auth.onAuthStateChange.listen(
+      (data) {
+        final user = data.session?.user;
+        if (user != null) {
+          _userId = user.id;
+          _email = user.email;
+          _isDemoMode = false;
+          _error = null;
+          _notice = null;
+          notifyListeners();
+        } else if (data.event == AuthChangeEvent.signedOut && !_isDemoMode) {
+          _userId = null;
+          _email = null;
+          notifyListeners();
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   void clearError() {

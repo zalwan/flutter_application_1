@@ -12,7 +12,7 @@ abstract final class ModeColors {
   static const Color success = Color(0xFF3FA46A);
 }
 
-/// Tema Material 3 premium dark-first untuk aplikasi UAS Pomodoro.
+/// Tema Material 3 premium dark-first untuk aplikasi DikitLagi.
 abstract final class AppTheme {
   static ThemeData dark() {
     const scheme = ColorScheme(

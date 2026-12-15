@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../viewmodels/auth_viewmodel.dart';
+import '../widgets/google_auth_button.dart';
 
 /// Layar registrasi akun pengguna (Supabase Auth / demo lokal).
 class RegisterView extends StatefulWidget {
@@ -71,15 +72,15 @@ class _RegisterViewState extends State<RegisterView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Buat akun UAS Pomodoro',
+                  'Buat akun DikitLagi',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Akun dipakai untuk login dan sinkronisasi riwayat '
-                  'sesi ke Supabase (bila terkonfigurasi).',
+                  'Akun dipakai untuk masuk dan menyinkronkan riwayat '
+                  'serta tugas ke cloud.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -157,6 +158,8 @@ class _RegisterViewState extends State<RegisterView> {
                         )
                       : const Text('Daftar'),
                 ),
+                const SizedBox(height: 12),
+                const GoogleAuthButton(label: 'Daftar dengan Google'),
                 const SizedBox(height: 12),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),

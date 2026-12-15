@@ -35,7 +35,7 @@ void main() {
       expect(ok, isTrue);
       expect(auth.isSignedIn, isTrue);
       expect(auth.isDemoMode, isTrue);
-      expect(auth.email, 'rizal.demo@uas.unpam.ac.id');
+      expect(auth.email, 'demo@dikitlagi.app');
       expect(auth.error, isNull);
     });
 

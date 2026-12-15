@@ -12,7 +12,7 @@ import 'statistics_view.dart';
 import 'tasks_view.dart';
 import 'timer_view.dart';
 
-/// Shell aplikasi dengan 6 menu (syarat UAS minimal 5 menu):
+/// Shell aplikasi dengan 6 menu utama:
 /// Fokus, Riwayat, Statistik, Tugas, Profil, Pengaturan.
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -95,8 +95,7 @@ class _HomeViewState extends State<HomeView> {
               ),
             ),
             Text(
-              '${AppConstants.ownerName} • ${AppConstants.ownerNim}'
-              '${auth.isDemoMode ? ' • Demo lokal' : ''}',
+              '${AppConstants.appName}${auth.isDemoMode ? ' • Demo lokal' : ''}',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

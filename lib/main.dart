@@ -24,9 +24,9 @@ import 'viewmodels/timer_viewmodel.dart';
 import 'views/home_view.dart';
 import 'views/login_view.dart';
 
-/// Composition root aplikasi UAS Pomodoro (Rizal Suryawan, 241011750067).
+/// Composition root aplikasi DikitLagi.
 ///
-/// Alur program (siap dijelaskan ke dosen):
+/// Alur program:
 /// 1. Inisialisasi binding, locale tanggal Indonesia, notifikasi lokal.
 /// 2. Supabase & Firebase diinisialisasi *bila* kredensial tersedia:
 ///    tanpa kredensial aplikasi tetap berjalan penuh dalam mode demo lokal
@@ -79,11 +79,12 @@ Future<void> main() async {
   // bergantung pada onTokenRefresh saat init — lihat juga _AuthGate,
   // yang memanggil ulang saat userId berubah.
   Future<void> registerTokenForCurrentUser() async {
-    if (!supabaseConfigured || syncService == null) return;
+    final service = syncService;
+    if (!supabaseConfigured || service == null) return;
     final token = fcmService.token ?? await fcmService.getToken();
     final authUser = Supabase.instance.client.auth.currentUser;
     if (token != null && authUser != null) {
-      await syncService.registerDeviceToken(userId: authUser.id, token: token);
+      await service.registerDeviceToken(userId: authUser.id, token: token);
     }
   }
 
@@ -102,7 +103,7 @@ Future<void> main() async {
   await authViewModel.restoreSession();
 
   runApp(
-    PomodoroApp(
+    DikitLagiApp(
       prefs: prefs,
       localRepository: localRepository,
       settingsRepository: settingsRepository,
@@ -117,8 +118,8 @@ Future<void> main() async {
   );
 }
 
-class PomodoroApp extends StatelessWidget {
-  const PomodoroApp({
+class DikitLagiApp extends StatelessWidget {
+  const DikitLagiApp({
     super.key,
     required this.prefs,
     required this.localRepository,

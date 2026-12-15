@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/constants/app_constants.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import '../widgets/google_auth_button.dart';
 import 'register_view.dart';
 
 /// Layar login: Supabase Auth bila terkonfigurasi, mode demo lokal bila tidak.
@@ -77,7 +78,7 @@ class _LoginViewState extends State<LoginView> {
                     Icon(Icons.timer_rounded, size: 64, color: scheme.primary),
                     const SizedBox(height: 16),
                     Text(
-                      'Uas Rizal Pomodoro',
+                      AppConstants.appName,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w900,
@@ -85,8 +86,7 @@ class _LoginViewState extends State<LoginView> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${AppConstants.ownerName} • NIM ${AppConstants.ownerNim}\n'
-                      '${AppConstants.course} — ${AppConstants.university}',
+                      AppConstants.appTagline,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
@@ -105,7 +105,7 @@ class _LoginViewState extends State<LoginView> {
                         ),
                         child: Text(
                           'Mode demo lokal: login dicatat di perangkat ini. '
-                          'Hubungkan Supabase lewat --dart-define untuk Auth cloud.',
+                          'Hubungkan Supabase untuk masuk dengan akun cloud.',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
@@ -169,6 +169,8 @@ class _LoginViewState extends State<LoginView> {
                             )
                           : const Text('Masuk'),
                     ),
+                    const SizedBox(height: 10),
+                    const GoogleAuthButton(),
                     const SizedBox(height: 10),
                     OutlinedButton(
                       onPressed: auth.isLoading ? null : _continueAsGuest,

@@ -6,7 +6,7 @@ import '../core/constants/app_constants.dart';
 import '../services/fcm_service.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
-/// Menu Profil: akun pengguna, identitas UAS, token FCM, dan logout.
+/// Menu Profil: akun pengguna, kredit aplikasi, token FCM, dan logout.
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
 
@@ -29,7 +29,7 @@ class ProfileView extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          AppConstants.ownerName,
+          auth.email ?? 'Tamu',
           textAlign: TextAlign.center,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
@@ -37,17 +37,9 @@ class ProfileView extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'NIM ${AppConstants.ownerNim}',
+          AppConstants.appName,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          auth.email ?? 'Guest',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
         ),
@@ -58,9 +50,6 @@ class ProfileView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _InfoRow(label: 'Mata kuliah', value: AppConstants.course),
-                _InfoRow(label: 'Universitas', value: AppConstants.university),
-                _InfoRow(label: 'Dosen pengampu', value: AppConstants.lecturer),
                 _InfoRow(
                   label: 'Mode akun',
                   value: auth.isDemoMode
@@ -75,8 +64,22 @@ class ProfileView extends StatelessWidget {
                       ? 'Aktif — token tersedia'
                       : 'Belum aktif (tambah google-services.json)',
                 ),
+                _InfoRow(
+                  label: 'Versi aplikasi',
+                  value: AppConstants.appVersion,
+                ),
               ],
             ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Card(
+          child: ListTile(
+            leading: Icon(Icons.info_outline_rounded, color: scheme.primary),
+            title: const Text('Kredit & tentang'),
+            subtitle: Text('${AppConstants.appName} v${AppConstants.appVersion}'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => _showCredits(context),
           ),
         ),
         const SizedBox(height: 14),
@@ -142,6 +145,78 @@ class ProfileView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> _showCredits(BuildContext context) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        final theme = Theme.of(dialogContext);
+        final scheme = theme.colorScheme;
+        return AlertDialog(
+          title: const Text('Kredit & tentang'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppConstants.appName,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Versi ${AppConstants.appVersion}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Dikembangkan oleh',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  AppConstants.ownerName,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  'NIM ${AppConstants.ownerNim}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '${AppConstants.course}\n${AppConstants.university}',
+                  style: theme.textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Dosen pengampu: ${AppConstants.lecturer}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Tutup'),
+            ),
+          ],
+        );
+      },
     );
   }
 

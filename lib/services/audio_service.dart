@@ -1,7 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 
-/// Memainkan bunyi selesai sesi (komponen multimedia UAS).
+/// Memainkan bunyi selesai sesi.
 class AudioService {
   AudioService({AudioPlayer? player}) : _player = player ?? AudioPlayer();
 

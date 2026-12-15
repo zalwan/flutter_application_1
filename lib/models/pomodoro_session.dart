@@ -24,7 +24,7 @@ class PomodoroSession {
   final bool completed;
   final DateTime finishedAt;
 
-  /// Koordinat GPS saat sesi dimulai (syarat fitur GPS pada UAS).
+  /// Koordinat GPS saat sesi dimulai.
   final double? latitude;
   final double? longitude;
   final String? locationLabel;

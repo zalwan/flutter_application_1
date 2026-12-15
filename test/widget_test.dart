@@ -28,7 +28,7 @@ void main() {
 
   Future<SharedPreferences> prefs() => SharedPreferences.getInstance();
 
-  testWidgets('LoginView tampil dengan identitas Rizal & form email', (
+  testWidgets('LoginView tampil dengan brand DikitLagi & form email', (
     tester,
   ) async {
     final p = await prefs();
@@ -42,8 +42,9 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.textContaining('Rizal Suryawan'), findsWidgets);
-    expect(find.textContaining('241011750067'), findsWidgets);
+    expect(find.textContaining('DikitLagi'), findsWidgets);
+    expect(find.textContaining('Rizal Suryawan'), findsNothing);
+    expect(find.textContaining('241011750067'), findsNothing);
     expect(find.byType(TextFormField), findsNWidgets(2));
     expect(find.text('Masuk'), findsOneWidget);
   });

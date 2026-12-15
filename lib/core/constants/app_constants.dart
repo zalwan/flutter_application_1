@@ -1,6 +1,10 @@
-/// Konstanta identitas aplikasi UAS: Rizal Suryawan, NIM 241011750067.
+/// Konstanta identitas aplikasi DikitLagi.
 abstract final class AppConstants {
-  static const String appName = 'Uas Rizal Pomodoro';
+  static const String appName = 'DikitLagi';
+  static const String appTagline = 'Sedikit lagi, fokusmu selesai.';
+  static const String appVersion = '1.0.0';
+
+  // Kredit pengembang (ditampilkan di Profil -> Kredit & tentang).
   static const String ownerName = 'Rizal Suryawan';
   static const String ownerNim = '241011750067';
   static const String university = 'Universitas Pamulang';
@@ -14,6 +18,11 @@ abstract final class AppConstants {
   static const String supabaseAnonKeyFromDefine = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
   );
+
+  /// Deep link callback untuk konfirmasi email Supabase Auth.
+  /// Harus terdaftar di Supabase Dashboard -> Authentication -> URL Configuration.
+  static const String authRedirectUrl =
+      'com.rizalsuryawan.uasrizal://auth-callback';
 
   static bool get hasSupabaseConfig =>
       supabaseUrlFromDefine.isNotEmpty && supabaseAnonKeyFromDefine.isNotEmpty;
