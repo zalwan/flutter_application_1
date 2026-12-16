@@ -39,11 +39,17 @@ class TimerViewModel extends ChangeNotifier {
        _location = locationService,
        _uuid = uuid ?? const Uuid(),
        _currentUserId = currentUserId ?? (() => 'guest') {
+    _notifications.setTimerActionHandler(_handleNotificationAction);
     _settings = _settingsRepository.load();
     _remaining = _settings.durationFor(_mode);
     _subscriptions.add(
       _timer.ticks.listen((left) {
         _remaining = left;
+        final second = left.inSeconds;
+        if (_phase == TimerPhase.running && second != _lastNotifiedSecond) {
+          _lastNotifiedSecond = second;
+          unawaited(_showRunningTimerNotification(remaining: left));
+        }
         notifyListeners();
       }),
     );
@@ -70,6 +76,7 @@ class TimerViewModel extends ChangeNotifier {
   DateTime? _finishAt;
   LocationSnapshot? _pendingLocation;
   String? _notice;
+  int? _lastNotifiedSecond;
 
   TimerSettings get settings => _settings;
   TimerMode get mode => _mode;
@@ -122,7 +129,9 @@ class TimerViewModel extends ChangeNotifier {
 
     _timer.start(total);
     _phase = TimerPhase.running;
+    _lastNotifiedSecond = total.inSeconds;
     await _scheduleNotification();
+    await _showRunningTimerNotification();
     await _settingsRepository.saveTimerCheckpoint(
       modeKey: _mode.storageKey,
       finishAt: _finishAt!,
@@ -136,7 +145,12 @@ class TimerViewModel extends ChangeNotifier {
     if (_phase != TimerPhase.running) return;
     _timer.pause();
     _phase = TimerPhase.paused;
+    _lastNotifiedSecond = null;
     await _notifications.cancelSessionNotification();
+    await _notifications.showTimerPaused(
+      modeLabel: _mode.label,
+      remaining: _remaining,
+    );
     notifyListeners();
   }
 
@@ -145,7 +159,9 @@ class TimerViewModel extends ChangeNotifier {
     _timer.resume();
     _phase = TimerPhase.running;
     _finishAt = DateTime.now().add(_remaining);
+    _lastNotifiedSecond = _remaining.inSeconds;
     await _scheduleNotification();
+    await _showRunningTimerNotification();
     await _settingsRepository.saveTimerCheckpoint(
       modeKey: _mode.storageKey,
       finishAt: _finishAt!,
@@ -162,7 +178,9 @@ class TimerViewModel extends ChangeNotifier {
     _currentTotal = _remaining;
     _finishAt = null;
     _pendingLocation = null;
+    _lastNotifiedSecond = null;
     await _notifications.cancelSessionNotification();
+    await _notifications.cancelTimerNotification();
     await _settingsRepository.clearTimerCheckpoint();
     notifyListeners();
   }
@@ -185,9 +203,11 @@ class TimerViewModel extends ChangeNotifier {
     _timer.reset();
     _phase = TimerPhase.finished;
     _remaining = Duration.zero;
+    _lastNotifiedSecond = null;
     final finishedAt = DateTime.now();
 
     await _notifications.cancelSessionNotification();
+    await _notifications.cancelTimerNotification();
     await _settingsRepository.clearTimerCheckpoint();
 
     final elapsedSeconds = _currentTotal.inSeconds - _remaining.inSeconds;
@@ -246,6 +266,39 @@ class TimerViewModel extends ChangeNotifier {
       return TimerMode.longBreak;
     }
     return TimerMode.shortBreak;
+  }
+
+  Future<void> _handleNotificationAction(
+    String actionId,
+    String? payload,
+  ) async {
+    if (actionId == 'pause') {
+      await pause();
+    } else if (actionId == 'resume') {
+      await resume();
+    } else if (actionId == 'skip') {
+      await skip();
+    }
+  }
+
+  Future<void> _showRunningTimerNotification({Duration? remaining}) async {
+    final at = _finishAt;
+    if (at == null) return;
+    final hh = at.hour.toString().padLeft(2, '0');
+    final mm = at.minute.toString().padLeft(2, '0');
+    final left = remaining ?? _remaining;
+    await _notifications.showTimerCountdown(
+      modeLabel: _mode.label,
+      finishAt: at,
+      body: 'Sisa waktu ${_formatCountdown(left)} • selesai pukul $hh:$mm',
+    );
+  }
+
+  String _formatCountdown(Duration duration) {
+    final totalSeconds = duration.inSeconds < 0 ? 0 : duration.inSeconds;
+    final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+    final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
   }
 
   Future<void> _scheduleNotification() async {
