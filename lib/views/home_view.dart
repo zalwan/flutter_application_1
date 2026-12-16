@@ -8,12 +8,11 @@ import '../viewmodels/timer_viewmodel.dart';
 import 'history_view.dart';
 import 'profile_view.dart';
 import 'settings_view.dart';
-import 'statistics_view.dart';
 import 'tasks_view.dart';
 import 'timer_view.dart';
 
-/// Shell aplikasi dengan 6 menu utama:
-/// Fokus, Riwayat, Statistik, Tugas, Profil, Pengaturan.
+/// Shell aplikasi dengan 5 menu utama:
+/// Fokus, Riwayat, Tugas, Profil, Pengaturan.
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
 
@@ -35,11 +34,6 @@ class _HomeViewState extends State<HomeView> {
       label: 'Riwayat',
       icon: Icons.history_rounded,
       selectedIcon: Icons.history_rounded,
-    ),
-    (
-      label: 'Statistik',
-      icon: Icons.bar_chart_rounded,
-      selectedIcon: Icons.bar_chart_rounded,
     ),
     (
       label: 'Tugas',
@@ -69,7 +63,6 @@ class _HomeViewState extends State<HomeView> {
     const titles = [
       'Fokus',
       'Riwayat',
-      'Statistik',
       'Tugas',
       'Profil',
       'Pengaturan',
@@ -77,7 +70,6 @@ class _HomeViewState extends State<HomeView> {
     final pages = <Widget>[
       const TimerView(),
       const HistoryView(),
-      const StatisticsView(),
       const TasksView(),
       const ProfileView(),
       const SettingsView(),
@@ -95,7 +87,7 @@ class _HomeViewState extends State<HomeView> {
               ),
             ),
             Text(
-              '${AppConstants.appName}${auth.isDemoMode ? ' • Demo lokal' : ''}',
+              '${AppConstants.appShortName}${auth.isDemoMode ? ' • Demo lokal' : ''}',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -146,12 +138,12 @@ class _HomeViewState extends State<HomeView> {
           return NavigationDestination(
             icon: _withBadge(
               icon: dest.icon,
-              count: i == 3 ? activeTaskCount : 0,
+              count: i == 2 ? activeTaskCount : 0,
               selected: isSelected,
             ),
             selectedIcon: _withBadge(
               icon: dest.selectedIcon,
-              count: i == 3 ? activeTaskCount : 0,
+              count: i == 2 ? activeTaskCount : 0,
               selected: true,
             ),
             label: dest.label,

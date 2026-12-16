@@ -44,6 +44,18 @@ class NotificationService {
           onTap?.call(response.payload);
         },
       );
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      await android?.createNotificationChannel(
+        const AndroidNotificationChannel(
+          channelId,
+          channelName,
+          description: 'Pesan FCM dan pengingat sesi Pomodoro',
+          importance: Importance.high,
+        ),
+      );
       _initialized = true;
     } catch (e) {
       debugPrint('NotificationService.init gagal: $e');

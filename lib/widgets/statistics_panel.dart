@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../viewmodels/history_viewmodel.dart';
-import '../widgets/session_tile.dart' show formatDurationShort;
+import 'session_tile.dart' show formatDurationShort;
 
-/// Menu Statistik: total fokus, sesi hari ini, dan grafik 7 hari terakhir.
-class StatisticsView extends StatelessWidget {
-  const StatisticsView({super.key});
+/// Ringkasan statistik fokus: kartu ringkas dan grafik 7 hari terakhir.
+class StatisticsPanel extends StatelessWidget {
+  const StatisticsPanel({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -16,8 +16,8 @@ class StatisticsView extends StatelessWidget {
     final week = vm.last7DaysFocusMinutes;
     final maxMinutes = week.fold<int>(0, (a, b) => a > b ? a : b);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [

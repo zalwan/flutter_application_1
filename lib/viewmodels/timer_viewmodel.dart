@@ -256,7 +256,7 @@ class TimerViewModel extends ChangeNotifier {
       title: 'Sesi ${_mode.label} selesai',
       body:
           'Waktu ${_mode.label.toLowerCase()} sudah habis. '
-          'Buka DikitLagi untuk melanjutkan.',
+          'Buka Ritme untuk melanjutkan.',
     );
   }
 

@@ -197,7 +197,7 @@ class AuthViewModel extends ChangeNotifier {
   Future<bool> signInAsGuestDemo() async {
     _setLoading(true);
     try {
-      await _signInDemo('demo@dikitlagi.app');
+      await _signInDemo('demo@ritme.app');
       _error = null;
       _notice = null;
       notifyListeners();

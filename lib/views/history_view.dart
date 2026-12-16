@@ -4,62 +4,96 @@ import 'package:provider/provider.dart';
 import '../models/pomodoro_session.dart';
 import '../viewmodels/history_viewmodel.dart';
 import '../widgets/session_tile.dart';
+import '../widgets/statistics_panel.dart';
 
-/// Menu Riwayat: ListView sesi Pomodoro dengan hapus (swipe + dialog).
+/// Menu Riwayat: ringkasan statistik fokus + daftar sesi Pomodoro.
 class HistoryView extends StatelessWidget {
   const HistoryView({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final vm = context.watch<HistoryViewModel>();
     final sessions = vm.sessions;
 
-    if (sessions.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.history_toggle_off_rounded,
-                size: 72,
-                color: theme.colorScheme.outline,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Belum ada riwayat',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const StatisticsPanel(),
+                const SizedBox(height: 24),
+                Text(
+                  'Riwayat sesi',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Selesaikan sesi fokus pertamamu dari menu Fokus, '
-                'lalu riwayatnya akan muncul di sini.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                const SizedBox(height: 4),
+                Text(
+                  sessions.isEmpty
+                      ? 'Belum ada sesi yang tercatat.'
+                      : '${sessions.length} sesi tercatat di perangkat ini.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      );
-    }
-
-    return ListView.builder(
-      padding: const EdgeInsets.only(top: 12, bottom: 24),
-      itemCount: sessions.length,
-      itemBuilder: (context, index) {
-        final session = sessions[index];
-        return SessionTile(
-          session: session,
-          onDelete: () => _confirmDelete(context, vm, session),
-          onTap: () => _showDetail(context, session),
-        );
-      },
+        if (sessions.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(32, 24, 32, 48),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.history_toggle_off_rounded,
+                    size: 72,
+                    color: scheme.outline,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Belum ada riwayat',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Selesaikan sesi fokus pertamamu dari menu Fokus, '
+                    'lalu riwayatnya akan muncul di sini.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.only(top: 8, bottom: 24),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final session = sessions[index];
+                return SessionTile(
+                  session: session,
+                  onDelete: () => _confirmDelete(context, vm, session),
+                  onTap: () => _showDetail(context, session),
+                );
+              }, childCount: sessions.length),
+            ),
+          ),
+      ],
     );
   }
 

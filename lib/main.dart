@@ -24,7 +24,7 @@ import 'viewmodels/timer_viewmodel.dart';
 import 'views/home_view.dart';
 import 'views/login_view.dart';
 
-/// Composition root aplikasi DikitLagi.
+/// Composition root aplikasi Ritme.
 ///
 /// Alur program:
 /// 1. Inisialisasi binding, locale tanggal Indonesia, notifikasi lokal.
@@ -103,7 +103,7 @@ Future<void> main() async {
   await authViewModel.restoreSession();
 
   runApp(
-    DikitLagiApp(
+    RitmeApp(
       prefs: prefs,
       localRepository: localRepository,
       settingsRepository: settingsRepository,
@@ -118,8 +118,8 @@ Future<void> main() async {
   );
 }
 
-class DikitLagiApp extends StatelessWidget {
-  const DikitLagiApp({
+class RitmeApp extends StatelessWidget {
+  const RitmeApp({
     super.key,
     required this.prefs,
     required this.localRepository,

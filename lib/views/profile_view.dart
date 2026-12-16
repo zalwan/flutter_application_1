@@ -37,7 +37,7 @@ class ProfileView extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          AppConstants.appName,
+          AppConstants.appShortName,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: scheme.onSurfaceVariant,

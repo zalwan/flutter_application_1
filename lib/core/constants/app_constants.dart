@@ -1,7 +1,8 @@
-/// Konstanta identitas aplikasi DikitLagi.
+/// Konstanta identitas aplikasi Ritme.
 abstract final class AppConstants {
-  static const String appName = 'DikitLagi';
-  static const String appTagline = 'Sedikit lagi, fokusmu selesai.';
+  static const String appName = 'Ritme: Fokus & Pomodoro Timer';
+  static const String appShortName = 'Ritme';
+  static const String appTagline = 'Fokus dan jeda di ritme yang tepat.';
   static const String appVersion = '1.0.0';
 
   // Kredit pengembang (ditampilkan di Profil -> Kredit & tentang).
