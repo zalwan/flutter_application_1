@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../core/constants/app_constants.dart';
 import '../services/fcm_service.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
-/// Menu Profil: akun pengguna, kredit aplikasi, token FCM, dan logout.
+/// Menu Profil: akun pengguna, kredit aplikasi, dan logout.
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
 
@@ -80,57 +79,6 @@ class ProfileView extends StatelessWidget {
             subtitle: Text('${AppConstants.appName} v${AppConstants.appVersion}'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => _showCredits(context),
-          ),
-        ),
-        const SizedBox(height: 14),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Token FCM perangkat ini',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                FutureBuilder<String?>(
-                  future: fcm.getToken(),
-                  builder: (context, snapshot) {
-                    final token = snapshot.data;
-                    return Text(
-                      token ?? '— token belum tersedia —',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    );
-                  },
-                ),
-                const SizedBox(height: 10),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () async {
-                      final token = await fcm.getToken();
-                      if (token == null || !context.mounted) return;
-                      await Clipboard.setData(ClipboardData(text: token));
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Token FCM disalin ke clipboard.'),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: const Text('Salin token'),
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
         const SizedBox(height: 18),

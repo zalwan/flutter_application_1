@@ -23,6 +23,7 @@ import 'viewmodels/task_viewmodel.dart';
 import 'viewmodels/timer_viewmodel.dart';
 import 'views/home_view.dart';
 import 'views/login_view.dart';
+import 'widgets/welcome_dialog.dart';
 
 /// Composition root aplikasi Ritme.
 ///
@@ -182,17 +183,23 @@ class RitmeApp extends StatelessWidget {
           ),
         ),
       ],
-      child: _AuthGate(onAuthChanged: onAuthChanged),
+      child: _AuthGate(prefs: prefs, onAuthChanged: onAuthChanged),
     );
   }
 }
 
 /// Memilih layar login atau beranda berdasarkan status akun.
-class _AuthGate extends StatelessWidget {
-  const _AuthGate({required this.onAuthChanged});
+class _AuthGate extends StatefulWidget {
+  const _AuthGate({required this.prefs, required this.onAuthChanged});
 
+  final SharedPreferences prefs;
   final Future<void> Function() onAuthChanged;
 
+  @override
+  State<_AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<_AuthGate> {
   // Berubah bersama userId agar token FCM dikirim ulang saat login
   // sesudahnya (token mungkin sudah didapat sebelum login).
   static String? _lastUserId;
@@ -210,7 +217,7 @@ class _AuthGate extends StatelessWidget {
         syncService.pushUnsynced();
         if (_lastUserId != userId) {
           _lastUserId = userId;
-          onAuthChanged();
+          widget.onAuthChanged();
         }
       }
     }
@@ -221,7 +228,10 @@ class _AuthGate extends StatelessWidget {
       theme: AppTheme.dark(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.dark,
-      home: auth.isSignedIn ? const HomeView() : const LoginView(),
+      home: WelcomeGate(
+        prefs: widget.prefs,
+        child: auth.isSignedIn ? const HomeView() : const LoginView(),
+      ),
     );
   }
 }

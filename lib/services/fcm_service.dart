@@ -19,6 +19,8 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 class FcmService {
   FcmService([FirebaseMessaging? messaging]) : _messagingOverride = messaging;
 
+  static const String announcementTopic = 'pengumuman';
+
   final FirebaseMessaging? _messagingOverride;
 
   /// Diakses lazy: di test / tanpa Firebase, instance tidak dibuat
@@ -58,12 +60,16 @@ class FcmService {
       // ignore: deprecated_member_use
       _token = await _messaging.getToken();
       _available = _token != null;
-      if (_token != null) onTokenRefresh?.call(_token!);
+      if (_token != null) {
+        await _subscribeAnnouncementTopic();
+        onTokenRefresh?.call(_token!);
+      }
 
       // ignore: deprecated_member_use
       _messaging.onTokenRefresh.listen((newToken) {
         _token = newToken;
         _available = true;
+        _subscribeAnnouncementTopic();
         onTokenRefresh?.call(newToken);
       });
 
@@ -98,6 +104,17 @@ class FcmService {
       return _token;
     } catch (_) {
       return null;
+    }
+  }
+
+  /// Berlangganan topik pengumuman agar pengguna menerima broadcast FCM
+  /// (misalnya pesan selamat datang/pengumuman dari Firebase Console).
+  Future<void> _subscribeAnnouncementTopic() async {
+    try {
+      await _messaging.subscribeToTopic(announcementTopic);
+      debugPrint('FCM: subscribed to topic $announcementTopic');
+    } catch (e) {
+      debugPrint('FCM: gagal subscribe topik $announcementTopic: $e');
     }
   }
 }
