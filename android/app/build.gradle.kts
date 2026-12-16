@@ -20,7 +20,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.rizalsuryawan.uas_rizal"
+    namespace = "com.rizalsuryawan.ritme"
     // firebase_* terbaru mewajibkan compileSdk 37 (Flutter masih pin 36).
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -33,7 +33,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.rizalsuryawan.uas_rizal"
+        applicationId = "com.rizalsuryawan.ritme"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

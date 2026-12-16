@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "514184401759",
+    "project_id": "ritme-bdf72",
+    "storage_bucket": "ritme-bdf72.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514184401759:android:eb572d4712e256dab01cea",
+        "android_client_info": {
+          "package_name": "com.rizalsuryawan.ritme"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDqAXLpYcRSBhLqpAG0l-k4CmMFa1Zod6g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

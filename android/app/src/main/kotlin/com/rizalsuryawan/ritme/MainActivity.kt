@@ -1,4 +1,4 @@
-package com.rizalsuryawan.uas_rizal
+package com.rizalsuryawan.ritme
 
 import io.flutter.embedding.android.FlutterActivity
 
