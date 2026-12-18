@@ -9,10 +9,9 @@ import 'timer_viewmodel.dart';
 class SettingsViewModel extends ChangeNotifier {
   // ignore: prefer_initializing_formals
   SettingsViewModel({
-    required SettingsRepository repository,
-    required TimerViewModel timerViewModel,
-  }) : _repository = repository,
-       _timerViewModel = timerViewModel {
+    required this._repository,
+    required this._timerViewModel,
+  }) {
     _settings = _repository.load();
   }
 

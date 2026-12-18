@@ -14,9 +14,7 @@ import '../core/constants/app_constants.dart';
 /// repository & UI tidak berubah, hanya sumber identitasnya.
 class AuthViewModel extends ChangeNotifier {
   // ignore: prefer_initializing_formals
-  AuthViewModel({required bool supabaseConfigured, SharedPreferences? prefs})
-    : _supabaseConfigured = supabaseConfigured,
-      _prefs = prefs;
+  AuthViewModel({required this._supabaseConfigured, this._prefs});
 
   final bool _supabaseConfigured;
   final SharedPreferences? _prefs;

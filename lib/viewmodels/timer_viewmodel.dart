@@ -24,16 +24,14 @@ class TimerViewModel extends ChangeNotifier {
   // ignore: prefer_initializing_formals
   TimerViewModel({
     required TimerService timerService,
-    required SessionRepository repository,
-    required SettingsRepository settingsRepository,
+    required this._repository,
+    required this._settingsRepository,
     required NotificationService notificationService,
     required AudioService audioService,
     required LocationService locationService,
     Uuid? uuid,
     String Function()? currentUserId,
   }) : _timer = timerService,
-       _repository = repository,
-       _settingsRepository = settingsRepository,
        _notifications = notificationService,
        _audio = audioService,
        _location = locationService,

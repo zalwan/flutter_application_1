@@ -1,3 +1,4 @@
+import '../widgets/profile_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -19,12 +20,9 @@ class ProfileView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
-        Center(
-          child: CircleAvatar(
-            radius: 44,
-            backgroundColor: scheme.primary.withValues(alpha: 0.18),
-            child: Icon(Icons.person_rounded, size: 44, color: scheme.primary),
-          ),
+        ProfilePhoto(
+          owner: auth.effectiveUserId,
+          cloud: auth.supabaseConfigured && !auth.isDemoMode,
         ),
         const SizedBox(height: 14),
         Text(
@@ -76,7 +74,9 @@ class ProfileView extends StatelessWidget {
           child: ListTile(
             leading: Icon(Icons.info_outline_rounded, color: scheme.primary),
             title: const Text('Kredit & tentang'),
-            subtitle: Text('${AppConstants.appName} v${AppConstants.appVersion}'),
+            subtitle: Text(
+              '${AppConstants.appName} v${AppConstants.appVersion}',
+            ),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => _showCredits(context),
           ),

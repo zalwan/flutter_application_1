@@ -88,3 +88,12 @@ create policy "device_tokens: owner all" on public.device_tokens
 -- Tanpa kedua define ini, aplikasi berjalan dalam mode demo lokal
 -- (Auth & data di perangkat saja) — tetap bisa didemokan offline.
 -- =====================================================================
+
+-- Foto profil, hanya pemilik yang dapat mengakses berkas.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('ritme-avatars','ritme-avatars',false,2097152,array['image/jpeg','image/png'])
+on conflict(id) do nothing;
+drop policy if exists "ritme avatar owner" on storage.objects;
+create policy "ritme avatar owner" on storage.objects for all to authenticated
+using (bucket_id='ritme-avatars' and name=auth.uid()::text || '/avatar')
+with check (bucket_id='ritme-avatars' and name=auth.uid()::text || '/avatar');

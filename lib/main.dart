@@ -147,43 +147,54 @@ class RitmeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        Provider<LocalSessionRepository>.value(value: localRepository),
-        Provider<SettingsRepository>.value(value: settingsRepository),
-        Provider<NotificationService>.value(value: notificationService),
-        Provider<AudioService>.value(value: audioService),
-        Provider<FcmService>.value(value: fcmService),
-        Provider<SupabaseSyncService?>.value(value: syncService),
-        ChangeNotifierProvider<AuthViewModel>.value(value: authViewModel),
-        ChangeNotifierProvider<TimerViewModel>(
-          create: (_) => TimerViewModel(
-            timerService: TimerService(),
-            repository: localRepository,
-            settingsRepository: settingsRepository,
-            notificationService: notificationService,
-            audioService: audioService,
-            locationService: LocationService(),
-            currentUserId: () => authViewModel.effectiveUserId,
-          ),
-        ),
-        ChangeNotifierProvider<HistoryViewModel>(
-          create: (_) => HistoryViewModel(localRepository),
-        ),
-        ChangeNotifierProvider<TaskViewModel>(
-          create: (_) => TaskViewModel(
-            localRepository,
-            currentUserId: () => authViewModel.effectiveUserId,
-          ),
-        ),
-        ChangeNotifierProvider<SettingsViewModel>(
-          create: (context) => SettingsViewModel(
-            repository: settingsRepository,
-            timerViewModel: context.read<TimerViewModel>(),
-          ),
-        ),
-      ],
-      child: _AuthGate(prefs: prefs, onAuthChanged: onAuthChanged),
+    return _AccountScope(
+      auth: authViewModel,
+      builder: (owner) {
+        final localRepository = this.localRepository.scoped(owner);
+        final syncService =
+            supabaseConfigured &&
+                authViewModel.isSignedIn &&
+                !authViewModel.isDemoMode
+            ? SupabaseSyncService(localRepository)
+            : null;
+        return MultiProvider(
+          key: ValueKey(owner),
+          providers: [
+            Provider<LocalSessionRepository>.value(value: localRepository),
+            Provider<SettingsRepository>.value(value: settingsRepository),
+            Provider<NotificationService>.value(value: notificationService),
+            Provider<AudioService>.value(value: audioService),
+            Provider<FcmService>.value(value: fcmService),
+            Provider<SupabaseSyncService?>.value(value: syncService),
+            ChangeNotifierProvider<AuthViewModel>.value(value: authViewModel),
+            ChangeNotifierProvider<TimerViewModel>(
+              create: (_) => TimerViewModel(
+                timerService: TimerService(),
+                repository: localRepository,
+                settingsRepository: settingsRepository,
+                notificationService: notificationService,
+                audioService: audioService,
+                locationService: LocationService(),
+                currentUserId: () => owner,
+              ),
+            ),
+            ChangeNotifierProvider<HistoryViewModel>(
+              create: (_) => HistoryViewModel(localRepository),
+            ),
+            ChangeNotifierProvider<TaskViewModel>(
+              create: (_) =>
+                  TaskViewModel(localRepository, currentUserId: () => owner),
+            ),
+            ChangeNotifierProvider<SettingsViewModel>(
+              create: (context) => SettingsViewModel(
+                repository: settingsRepository,
+                timerViewModel: context.read<TimerViewModel>(),
+              ),
+            ),
+          ],
+          child: _AuthGate(prefs: prefs, onAuthChanged: onAuthChanged),
+        );
+      },
     );
   }
 }
@@ -199,10 +210,29 @@ class _AuthGate extends StatefulWidget {
   State<_AuthGate> createState() => _AuthGateState();
 }
 
-class _AuthGateState extends State<_AuthGate> {
+class _AuthGateState extends State<_AuthGate> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      context.read<SupabaseSyncService?>()?.sync();
+    }
+  }
+
   // Berubah bersama userId agar token FCM dikirim ulang saat login
   // sesudahnya (token mungkin sudah didapat sebelum login).
-  static String? _lastUserId;
+  String? _lastUserId;
 
   @override
   Widget build(BuildContext context) {
@@ -213,10 +243,9 @@ class _AuthGateState extends State<_AuthGate> {
     if (syncService != null && auth.isSignedIn && !auth.isDemoMode) {
       final userId = auth.userId;
       if (userId != null) {
-        syncService.pullFromCloud(userId: userId);
-        syncService.pushUnsynced();
         if (_lastUserId != userId) {
           _lastUserId = userId;
+          syncService.sync();
           widget.onAuthChanged();
         }
       }
@@ -234,4 +263,18 @@ class _AuthGateState extends State<_AuthGate> {
       ),
     );
   }
+}
+
+class _AccountScope extends StatelessWidget {
+  const _AccountScope({required this.auth, required this.builder});
+  final AuthViewModel auth;
+  final Widget Function(String) builder;
+  @override
+  Widget build(BuildContext context) => ChangeNotifierProvider.value(
+    value: auth,
+    child: Selector<AuthViewModel, String>(
+      selector: (_, a) => a.effectiveUserId,
+      builder: (_, owner, _) => builder(owner),
+    ),
+  );
 }
