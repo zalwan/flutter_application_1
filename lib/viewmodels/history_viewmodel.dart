@@ -6,8 +6,6 @@ import '../models/pomodoro_session.dart';
 import '../models/timer_mode.dart';
 import '../repositories/session_repository.dart';
 
-/// ViewModel riwayat & statistik: membaca stream Drift sehingga UI
-/// otomatis berubah setiap ada sesi baru (tampilan dinamis).
 class HistoryViewModel extends ChangeNotifier {
   HistoryViewModel(this._repository) {
     _subscription = _repository.watchSessions().listen((sessions) {
@@ -48,7 +46,6 @@ class HistoryViewModel extends ChangeNotifier {
         );
   }
 
-  /// Total menit fokus 7 hari terakhir (indeks 0 = 6 hari lalu).
   List<int> get last7DaysFocusMinutes {
     final now = DateTime.now();
     return List<int>.generate(7, (i) {
@@ -69,7 +66,6 @@ class HistoryViewModel extends ChangeNotifier {
     return _repository.deleteSession(session.id);
   }
 
-  /// Simpan ulang sesi (dipakai tombol Urungkan pada SnackBar hapus).
   Future<void> restoreSession(PomodoroSession session) {
     return _repository.saveSession(session);
   }

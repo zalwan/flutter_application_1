@@ -4,8 +4,6 @@ import '../models/timer_settings.dart';
 import '../repositories/settings_repository.dart';
 import 'timer_viewmodel.dart';
 
-/// ViewModel pengaturan: muat/simpan ke SharedPreferences dan
-/// teruskan perubahan durasi ke [TimerViewModel].
 class SettingsViewModel extends ChangeNotifier {
   // ignore: prefer_initializing_formals
   SettingsViewModel({

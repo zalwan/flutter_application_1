@@ -6,7 +6,6 @@ import 'package:uuid/uuid.dart';
 import '../models/task_item.dart';
 import '../repositories/session_repository.dart';
 
-/// ViewModel CRUD tugas: stream Drift -> UI dinamis.
 class TaskViewModel extends ChangeNotifier {
   TaskViewModel(
     this._repository, {

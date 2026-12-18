@@ -5,11 +5,6 @@ import '../models/pomodoro_session.dart';
 import '../models/task_item.dart';
 import 'local_session_repository.dart';
 
-/// Sinkronisasi lokal -> Supabase (local-first).
-///
-/// Drift tetap menjadi sumber kebenaran yang dibaca UI. Repository ini
-/// hanya mendorong data yang belum tersinkron (`synced = false`) ke
-/// PostgREST dan menarik data cloud terbaru ke Drift.
 class SupabaseSyncService {
   SupabaseSyncService(this._local) {
     _local.onChange = sync;
@@ -71,7 +66,6 @@ class SupabaseSyncService {
     }
   }
 
-  /// Simpan token FCM perangkat ke tabel device_tokens.
   Future<void> registerDeviceToken({
     required String userId,
     required String token,

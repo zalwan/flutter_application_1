@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../viewmodels/auth_viewmodel.dart';
 
-/// Tombol login/register dengan akun Google (Supabase OAuth).
 class GoogleAuthButton extends StatelessWidget {
   const GoogleAuthButton({super.key, this.label = 'Lanjut dengan Google'});
 

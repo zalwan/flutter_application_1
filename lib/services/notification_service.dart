@@ -10,7 +10,6 @@ import 'package:timezone/timezone.dart' as tz;
 
 const String timerActionPortName = 'ritme_notification_actions';
 
-/// Handler background untuk aksi notifikasi (Jeda/Lanjutkan/Lewati).
 @pragma('vm:entry-point')
 void notificationBackgroundResponseHandler(NotificationResponse response) {
   final actionId = response.actionId;
@@ -19,12 +18,6 @@ void notificationBackgroundResponseHandler(NotificationResponse response) {
   port?.send(actionId);
 }
 
-
-/// Notifikasi lokal terjadwal saat sesi Pomodoro selesai.
-///
-/// Waktu selesai sudah diketahui di perangkat sejak tombol Start ditekan,
-/// karena itu notifikasi lokal (bukan FCM) adalah mekanisme yang tepat:
-/// tanpa server, tanpa internet, dan tetap muncul saat app di-background.
 class NotificationService {
   NotificationService([FlutterLocalNotificationsPlugin? plugin])
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
@@ -45,7 +38,6 @@ class NotificationService {
 
   Future<void> Function(String actionId, String? payload)? _timerActionHandler;
 
-  /// Daftarkan handler aksi notifikasi timer (Jeda/Lanjutkan/Lewati).
   void setTimerActionHandler(
     Future<void> Function(String actionId, String? payload)? handler,
   ) {
@@ -72,7 +64,6 @@ class NotificationService {
       try {
         tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
       } catch (_) {
-        // Fallback ke zona waktu perangkat bila database tidak punya entri.
       }
 
       const androidSettings = AndroidInitializationSettings(
@@ -124,10 +115,6 @@ class NotificationService {
     }
   }
 
-  /// Minta izin POST_NOTIFICATIONS (Android 13+).
-  ///
-  /// Dipanggil secara kontekstual saat tombol Start pertama ditekan,
-  /// bukan saat aplikasi dibuka — sesuai best practice Android.
   Future<bool> requestPermission() async {
     if (!_initialized) await init();
     final android = _plugin
@@ -142,11 +129,6 @@ class NotificationService {
     }
   }
 
-  /// Tampilkan pesan FCM yang tiba saat app foreground sebagai notifikasi
-  /// lokal (channel yang sama, tanpa suara khusus).
-  ///
-  /// Tanpa ini, pesan foreground hanya ter-log di `FcmService.onMessage`
-  /// dan tidak terlihat pengguna. Pesan data-only memakai `data.title/body`.
   Future<void> showFcmMessage(RemoteMessage message) async {
     if (!_initialized) await init();
     final title =
@@ -175,7 +157,6 @@ class NotificationService {
     }
   }
 
-  /// Jadwalkan notifikasi tepat di [finishAt] (zonedSchedule).
   Future<void> scheduleSessionFinished({
     required DateTime finishAt,
     required String title,
@@ -206,7 +187,6 @@ class NotificationService {
         payload: 'session_finished',
       );
     } on PlatformException {
-      // Exact alarm ditolak sistem (Android 14+): coba mode tidak persis.
       if (exact) {
         await scheduleSessionFinished(
           finishAt: finishAt,
@@ -216,7 +196,6 @@ class NotificationService {
         );
       }
     } catch (_) {
-      // Abaikan kegagalan penjadwalan; timer foreground tetap bekerja.
     }
   }
 
@@ -224,12 +203,9 @@ class NotificationService {
     try {
       await _plugin.cancel(id: sessionNotificationId);
     } catch (_) {
-      // Tidak ada yang perlu dibatalkan.
     }
   }
 
-  /// Tampilkan notifikasi ongoing di expanded status bar dengan hitung mundur
-  /// native Android (chronometer countdown) sampai [finishAt].
   Future<void> showTimerCountdown({
     required String modeLabel,
     required DateTime finishAt,
@@ -280,7 +256,6 @@ class NotificationService {
     }
   }
 
-  /// Tampilkan notifikasi ongoing statis saat timer dijeda.
   Future<void> showTimerPaused({
     required String modeLabel,
     required Duration remaining,
@@ -331,7 +306,6 @@ class NotificationService {
     try {
       await _plugin.cancel(id: timerNotificationId);
     } catch (_) {
-      // Tidak ada yang perlu dibatalkan.
     }
   }
 

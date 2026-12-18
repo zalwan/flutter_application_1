@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 
-/// Mode sesi Pomodoro.
 enum TimerMode {
   focus('Fokus'),
   shortBreak('Istirahat Pendek'),

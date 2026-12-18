@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../widgets/google_auth_button.dart';
 
-/// Layar registrasi akun pengguna (Supabase Auth / demo lokal).
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
 
@@ -36,8 +35,6 @@ class _RegisterViewState extends State<RegisterView> {
     );
     if (!mounted) return;
     if (auth.notice != null) {
-      // Registrasi sukses menunggu konfirmasi email (belum ada sesi):
-      // tampilkan sebagai info, lalu kembali ke login untuk masuk.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(auth.notice!), duration: const Duration(seconds: 5)),
       );

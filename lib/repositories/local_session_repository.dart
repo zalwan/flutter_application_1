@@ -6,10 +6,6 @@ import '../models/task_item.dart';
 import '../models/timer_mode.dart';
 import 'session_repository.dart';
 
-/// Implementasi [SessionRepository] berbasis Drift (SQLite lokal).
-///
-/// Inilah *sumber kebenaran* yang dibaca UI (local-first):
-/// aplikasi selalu berfungsi penuh offline, Supabase hanya lapisan sync.
 class LocalSessionRepository implements SessionRepository {
   LocalSessionRepository(this._db, {this.owner = 'guest'});
   LocalSessionRepository scoped(String id) =>
@@ -98,7 +94,6 @@ class LocalSessionRepository implements SessionRepository {
 
   final AppDatabase _db;
 
-  // --- Mapping model <-> row ---
   PomodoroSession _sessionFromRow(SessionRow row) {
     return PomodoroSession(
       id: row.id,
@@ -159,7 +154,6 @@ class LocalSessionRepository implements SessionRepository {
     );
   }
 
-  // --- Sesi ---
   @override
   Stream<List<PomodoroSession>> watchSessions() => _db.watchSessions().map(
     (rows) =>
@@ -206,7 +200,6 @@ class LocalSessionRepository implements SessionRepository {
     },
   );
 
-  // --- Tugas ---
   @override
   Stream<List<TaskItem>> watchTasks() => _db.watchTasks().map(
     (rows) => rows.where((r) => r.userId == owner).map(_taskFromRow).toList(),

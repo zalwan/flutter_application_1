@@ -6,7 +6,6 @@ import '../core/constants/app_constants.dart';
 import '../services/fcm_service.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
-/// Menu Profil: akun pengguna, kredit aplikasi, dan logout.
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
 

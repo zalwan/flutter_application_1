@@ -3,8 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const String _welcomeSeenKey = 'ritme.welcomeSeen';
 
-/// Membungkus halaman utama agar dialog selamat datang dipanggil
-/// dari context yang berada di bawah Navigator MaterialApp.
 class WelcomeGate extends StatefulWidget {
   const WelcomeGate({super.key, required this.prefs, required this.child});
 
@@ -29,7 +27,6 @@ class _WelcomeGateState extends State<WelcomeGate> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Tampilkan dialog selamat datang sekali saat aplikasi pertama dibuka.
 Future<void> showWelcomeDialogIfNeeded(
   BuildContext context,
   SharedPreferences prefs,

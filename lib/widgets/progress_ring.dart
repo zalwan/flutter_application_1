@@ -2,9 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Ring progress Pomodoro dengan [CustomPainter]:
-/// arc berujung bulat + titik penanda di ujung arc.
-/// Nilai dihaluskan oleh [TweenAnimationBuilder] di pemanggilnya.
 class ProgressRingPainter extends CustomPainter {
   ProgressRingPainter({
     required this.progress,
@@ -13,7 +10,6 @@ class ProgressRingPainter extends CustomPainter {
     this.strokeWidth = 14,
   });
 
-  /// 1.0 = penuh (sesi baru), 0.0 = habis.
   final double progress;
   final Color color;
   final Color trackColor;
@@ -39,7 +35,6 @@ class ProgressRingPainter extends CustomPainter {
     final sweep = progress * math.pi * 2;
     canvas.drawArc(rect, -math.pi / 2, sweep, false, arcPaint);
 
-    // Titik di ujung arc (tidak digambar saat ring penuh/kosong).
     if (progress > 0.01 && progress < 0.99) {
       final angle = -math.pi / 2 + sweep;
       final dot = Offset(

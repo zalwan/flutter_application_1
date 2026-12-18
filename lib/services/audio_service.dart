@@ -1,7 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 
-/// Memainkan bunyi selesai sesi.
 class AudioService {
   AudioService({AudioPlayer? player}) : _player = player ?? AudioPlayer();
 
@@ -27,9 +26,9 @@ class AudioService {
     try {
       await _player.play(AssetSource('sounds/ding.wav'));
     } on PlatformException {
-      // Platform tanpa audio: diabaikan, timer tetap berfungsi.
+      return;
     } catch (_) {
-      // Sama: audio bersifat nilai tambah, bukan syarat timer berjalan.
+      return;
     }
   }
 

@@ -11,7 +11,6 @@ String formatDurationShort(Duration duration) {
   return seconds == 0 ? '${minutes}m' : '${minutes}m ${seconds}d';
 }
 
-/// Baris riwayat sesi untuk ListView (mendukung Dismissible + hapus).
 class SessionTile extends StatelessWidget {
   const SessionTile({
     super.key,

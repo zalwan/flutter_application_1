@@ -15,11 +15,6 @@ import '../services/timer_service.dart';
 
 enum TimerPhase { idle, running, paused, finished }
 
-/// ViewModel timer: *apa yang ditampilkan & apa yang terjadi saat tombol ditekan*.
-///
-/// View hanya memanggil intent ([start], [pause], [resume], [reset], [skip])
-/// dan membaca state. Waktu dihitung ulang dari jangkar [TimerService]
-/// setiap tick — ViewModel tidak pernah menguranginya sendiri.
 class TimerViewModel extends ChangeNotifier {
   // ignore: prefer_initializing_formals
   TimerViewModel({
@@ -96,7 +91,6 @@ class TimerViewModel extends ChangeNotifier {
     return value.clamp(0.0, 1.0);
   }
 
-  /// Label "selesai pukul 14:25" untuk ditampilkan di UI.
   String? get finishLabel {
     final at = _finishAt;
     if (at == null || _phase != TimerPhase.running) return null;
@@ -183,7 +177,6 @@ class TimerViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Lewati sesi: fokus terhitung selesai (completed=false), istirahat dilewati.
   Future<void> skip() async {
     if (_phase == TimerPhase.idle) return;
     await _finishCurrentSession(completed: false, viaSkip: true);
@@ -239,7 +232,6 @@ class TimerViewModel extends ChangeNotifier {
         ? 'Sesi ${_mode.label} selesai. Kerja bagus!'
         : 'Sesi ${_mode.label} dilewati.';
 
-    // Tentukan mode berikutnya (siklus Pomodoro klasik).
     final nextMode = _nextModeAfter(_mode);
     _mode = nextMode;
     _remaining = _settings.durationFor(_mode);
@@ -311,7 +303,6 @@ class TimerViewModel extends ChangeNotifier {
     );
   }
 
-  /// Dipanggil dari SettingsView: muat ulang durasi saat idle.
   void applySettings(TimerSettings settings) {
     _settings = settings;
     if (_phase == TimerPhase.idle) {

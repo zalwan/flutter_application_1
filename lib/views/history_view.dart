@@ -6,7 +6,6 @@ import '../viewmodels/history_viewmodel.dart';
 import '../widgets/session_tile.dart';
 import '../widgets/statistics_panel.dart';
 
-/// Menu Riwayat: ringkasan statistik fokus + daftar sesi Pomodoro.
 class HistoryView extends StatelessWidget {
   const HistoryView({super.key});
 

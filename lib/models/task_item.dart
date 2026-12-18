@@ -1,4 +1,3 @@
-/// Tugas yang dikelola pada menu Tugas (CRUD dinamis).
 class TaskItem {
   const TaskItem({
     required this.id,

@@ -6,12 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/constants/app_constants.dart';
 
-/// ViewModel akun pengguna.
-///
-/// Bila kredensial Supabase tersedia (via `--dart-define`), login/registrasi
-/// dilakukan ke Supabase Auth sungguhan. Bila belum dikonfigurasi, mode demo
-/// lokal dipakai agar aplikasi tetap bisa dijalankan & didemokan offline —
-/// repository & UI tidak berubah, hanya sumber identitasnya.
 class AuthViewModel extends ChangeNotifier {
   // ignore: prefer_initializing_formals
   AuthViewModel({required this._supabaseConfigured, this._prefs});
@@ -32,9 +26,6 @@ class AuthViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get error => _error;
 
-  /// Pesan sukses non-sesi, misalnya registrasi menunggu konfirmasi email.
-  /// Dipisah dari [_error] agar UI menampilkannya sebagai informasi,
-  /// bukan kegagalan.
   String? get notice => _notice;
   String? get userId => _userId;
   String? get email => _email;
@@ -44,7 +35,6 @@ class AuthViewModel extends ChangeNotifier {
 
   String get effectiveUserId => _userId ?? 'guest';
 
-  /// Panggil saat app dibuka untuk memulihkan sesi Supabase / demo lokal.
   Future<void> restoreSession() async {
     if (_supabaseConfigured) {
       _listenAuthChanges();
@@ -58,7 +48,6 @@ class AuthViewModel extends ChangeNotifier {
           return;
         }
       } catch (_) {
-        // Jatuh ke mode demo bila Supabase tidak terjangkau.
       }
     }
     final local = _prefs?.getString(_localUserKey);
@@ -122,8 +111,6 @@ class AuthViewModel extends ChangeNotifier {
           _isDemoMode = false;
           _notice = null;
         } else if (user != null) {
-          // Konfirmasi email aktif: akun dibuat, tapi belum ada sesi.
-          // Ini BUKAN error — jangan tampilkan sebagai kegagalan.
           _error = null;
           _notice =
               'Registrasi berhasil. Buka email dan klik tautan konfirmasi — '
@@ -155,7 +142,6 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
-  /// Masuk atau daftar dengan akun Google melalui Supabase OAuth.
   Future<void> signInWithGoogle() async {
     _setLoading(true);
     try {
@@ -188,10 +174,6 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
-  /// Masuk sebagai tamu demo lokal secara eksplisit, tanpa pernah
-  /// menyentuh Supabase Auth — jadi tetap berhasil meski Supabase sudah
-  /// terkonfigurasi (sebelumnya jalur ini ikut login cloud dan gagal
-  /// dengan "Invalid login credentials").
   Future<bool> signInAsGuestDemo() async {
     _setLoading(true);
     try {
@@ -219,7 +201,6 @@ class AuthViewModel extends ChangeNotifier {
       _notice = null;
       notifyListeners();
     } catch (_) {
-      // Tetap bersihkan state lokal.
       _userId = null;
       _email = null;
       _isDemoMode = false;
@@ -231,17 +212,12 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
-  /// Format email pragmatis (lokal@domain.tld) untuk validator form.
-  /// Dipakai bersama oleh login & register agar konsisten.
   static bool isValidEmail(String? value) {
     if (value == null) return false;
     final v = value.trim();
     return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(v);
   }
 
-  /// Terjemahkan error Supabase Auth ke pesan Indonesia yang ramah.
-  /// Jangan teruskan `e.message` mentah (Inggris, teknis) ke UI —
-  /// itulah yang menghasilkan "email rate limit exceeded" di layar.
   static String _localizeAuthError(AuthException e) {
     final raw = '${e.code ?? ''} ${e.message}'.toLowerCase();
     if (raw.contains('failed host lookup') ||
@@ -299,8 +275,6 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Dengarkan perubahan sesi Supabase, termasuk hasil exchange deep link
-  /// konfirmasi email yang membuka aplikasi kembali.
   void _listenAuthChanges() {
     _authSubscription ??= Supabase.instance.client.auth.onAuthStateChange.listen(
       (data) {

@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../viewmodels/settings_viewmodel.dart';
 
-/// Menu Pengaturan: durasi, auto-start, suara, getaran, dan lokasi GPS.
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
 

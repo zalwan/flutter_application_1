@@ -1,6 +1,5 @@
 import 'package:geolocator/geolocator.dart';
 
-/// Hasil pengambilan lokasi (GPS) saat sesi dimulai.
 class LocationSnapshot {
   const LocationSnapshot({required this.latitude, required this.longitude});
 
@@ -12,7 +11,6 @@ class LocationSnapshot {
       'Lng ${longitude.toStringAsFixed(4)}';
 }
 
-/// Mengambil posisi GPS untuk dicatat pada sesi Pomodoro.
 class LocationService {
   Future<LocationSnapshot?> currentPosition() async {
     try {

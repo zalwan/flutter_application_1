@@ -4,7 +4,6 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 part 'app_database.g.dart';
 
-/// Tabel sesi Pomodoro (cache lokal local-first).
 @DataClassName('SessionRow')
 class PomodoroSessions extends Table {
   TextColumn get id => text()();
@@ -23,7 +22,6 @@ class PomodoroSessions extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Tabel tugas (cache lokal local-first).
 @DataClassName('TaskRow')
 class TaskItems extends Table {
   TextColumn get id => text()();
@@ -46,17 +44,14 @@ class TaskItems extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
-  /// Untuk production: SQLite file via drift_flutter.
   factory AppDatabase.local() => AppDatabase(driftDatabase(name: 'uas_rizal'));
 
-  /// Untuk test: in-memory.
   factory AppDatabase.memory() =>
       AppDatabase(NativeDatabase.memory(logStatements: false));
 
   @override
   int get schemaVersion => 1;
 
-  // --- Sesi ---
   Stream<List<SessionRow>> watchSessions() => (select(
     pomodoroSessions,
   )..orderBy([(t) => OrderingTerm.desc(t.finishedAt)])).watch();
@@ -74,7 +69,6 @@ class AppDatabase extends _$AppDatabase {
   Future<List<SessionRow>> getUnsyncedSessions() =>
       (select(pomodoroSessions)..where((t) => t.synced.equals(false))).get();
 
-  // --- Tugas ---
   Stream<List<TaskRow>> watchTasks() => (select(
     taskItems,
   )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).watch();

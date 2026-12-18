@@ -58,8 +58,6 @@ void main() {
     final repo = LocalSessionRepository(db);
     final settingsRepo = SettingsRepository(p);
 
-    // Matikan GPS di test: platform channel tidak tersedia,
-    // sehingga start() tidak menggantung menunggu Geolocator.
     await settingsRepo.save(const TimerSettings(recordLocation: false));
 
     final timerVm = TimerViewModel(
@@ -111,8 +109,6 @@ void main() {
     );
     await tester.pump();
 
-    // ViewModel harus bisa start/pause tanpa exception (notifikasi & GPS
-    // gagal dengan aman di lingkungan test).
     await timerVm.start(permissionPrompt: false);
     expect(timerVm.phase, TimerPhase.running);
     await timerVm.pause();

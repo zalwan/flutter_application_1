@@ -1,15 +1,5 @@
 import 'dart:async';
 
-/// Mesin waktu Pomodoro yang **anti-drift**.
-///
-/// Prinsipnya mudah dijelaskan saat sidang/demo:
-/// 1. [Stopwatch] (monotonic clock) adalah *jangkar* pengukur waktu.
-/// 2. [Timer.periodic] 100 ms hanya menjadi *heartbeat* pemicu hitung ulang.
-/// 3. Sisa waktu selalu dihitung ulang: `remaining = total - elapsed`.
-///    Tidak pernah dikurangi per tick, sehingga keterlambatan callback
-///    (app di-background, GC) tidak menumpuk menjadi error.
-///
-/// Service ini murni Dart (tanpa Flutter) agar dapat di-unit-test.
 class TimerService {
   TimerService({this.tickInterval = const Duration(milliseconds: 100)});
 
@@ -26,10 +16,8 @@ class TimerService {
   final StreamController<void> _finishedController =
       StreamController<void>.broadcast();
 
-  /// Stream sisa waktu yang berubah setiap tick.
   Stream<Duration> get ticks => _tickController.stream;
 
-  /// Dipancarkan sekali saat sesi mencapai nol.
   Stream<void> get onFinished => _finishedController.stream;
 
   bool get isRunning => _ticker != null && _stopwatch.isRunning;

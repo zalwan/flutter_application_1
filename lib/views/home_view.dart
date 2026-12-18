@@ -11,8 +11,6 @@ import 'settings_view.dart';
 import 'tasks_view.dart';
 import 'timer_view.dart';
 
-/// Shell aplikasi dengan 5 menu utama:
-/// Fokus, Riwayat, Tugas, Profil, Pengaturan.
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
 

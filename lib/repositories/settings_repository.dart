@@ -2,7 +2,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/timer_settings.dart';
 
-/// Pengaturan timer berbasis SharedPreferences (key-value primitif).
 class SettingsRepository {
   SettingsRepository(this._prefs);
 
@@ -39,7 +38,6 @@ class SettingsRepository {
     await _prefs.setBool('${_prefix}location', settings.recordLocation);
   }
 
-  // --- Checkpoint sesi aktif (pemulihan setelah app ditutup) ---
   static const String checkpointModeKey = '${_prefix}checkpoint.mode';
   static const String checkpointFinishAtKey = '${_prefix}checkpoint.finishAt';
   static const String checkpointTotalKey = '${_prefix}checkpoint.totalSeconds';

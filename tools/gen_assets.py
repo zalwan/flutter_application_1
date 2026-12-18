@@ -14,7 +14,6 @@ ICON_PATH = ROOT / "assets" / "icon" / "app_icon.png"
 SOUND_PATH = ROOT / "assets" / "sounds" / "ding.wav"
 
 
-# ---------------------------------------------------------------- icon
 def _chunk(tag: bytes, data: bytes) -> bytes:
     return (struct.pack(">I", len(data)) + tag + data
             + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
@@ -38,16 +37,12 @@ def _lerp(a, b, t):
 def icon_pixel(x, y, size):
     u, v = x / size, y / size
     cx, cy = 0.5, 0.56
-    # latar gelap dengan gradasi radial halus
     d_bg = math.hypot(u - 0.5, v - 0.45)
     base = _lerp((24, 27, 34), (12, 13, 18), min(1.0, d_bg * 1.4))
-    # lingkaran ring progress (donut) di sekeliling timer
     d_ring = abs(math.hypot(u - cx, v - cy) - 0.335)
-    ring = (216, 90, 74)  # aksen tomat
-    # badan tomat
+    ring = (216, 90, 74)
     ex, ey = (u - cx) / 0.235, (v - cy) / 0.205
     in_tomato = ex * ex + ey * ey <= 1.0
-    # daun di puncak
     leaf_dx, leaf_dy = u - 0.5, v - 0.315
     leaf = (leaf_dx / 0.13) ** 2 + (leaf_dy / 0.045) ** 2 <= 1.0
     gx, gy = u - 0.43, v - 0.47
@@ -66,7 +61,6 @@ def icon_pixel(x, y, size):
     return (*base, 255)
 
 
-# ---------------------------------------------------------------- sound
 def write_ding(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     rate = 44100

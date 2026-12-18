@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Indikator siklus: titik-titik yang terisi seiring sesi fokus selesai.
-/// Menggunakan [AnimatedContainer] agar perubahan ukuran/warna halus.
 class SessionDots extends StatelessWidget {
   const SessionDots({super.key, required this.completed, required this.total});
 

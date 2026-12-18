@@ -15,10 +15,6 @@ String _formatClock(Duration duration) {
       '${seconds.toString().padLeft(2, '0')}';
 }
 
-/// Layar utama Pomodoro: ring progress besar + kontrol + indikator siklus.
-///
-/// Animasi diturunkan dari state ViewModel (`remaining`, `mode`, `phase`),
-/// bukan menjadi sumber state itu sendiri.
 class TimerView extends StatelessWidget {
   const TimerView({super.key});
 

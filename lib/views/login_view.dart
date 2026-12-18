@@ -6,7 +6,6 @@ import '../viewmodels/auth_viewmodel.dart';
 import '../widgets/google_auth_button.dart';
 import 'register_view.dart';
 
-/// Layar login: Supabase Auth bila terkonfigurasi, mode demo lokal bila tidak.
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
 
@@ -44,7 +43,6 @@ class _LoginViewState extends State<LoginView> {
 
   Future<void> _continueAsGuest() async {
     final auth = context.read<AuthViewModel>();
-    // Guest demo selalu lokal — jangan login ke Supabase.
     await auth.signInAsGuestDemo();
   }
 

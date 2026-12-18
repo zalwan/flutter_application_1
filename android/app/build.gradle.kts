@@ -7,8 +7,6 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Plugin Google Services hanya diterapkan bila file google-services.json ada.
-// Artinya: proyek tetap bisa di-build sebelum kredensial Firebase dibuat.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
@@ -21,14 +19,12 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.rizalsuryawan.ritme"
-    // firebase_* terbaru mewajibkan compileSdk 37 (Flutter masih pin 36).
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        // flutter_local_notifications membutuhkan desugaring (zonedSchedule).
         isCoreLibraryDesugaringEnabled = true
     }
 

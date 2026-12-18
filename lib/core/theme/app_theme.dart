@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Palet warna mode Pomodoro (dipakai timer, ring, dan aksen UI).
 abstract final class ModeColors {
   static const Color focus = Color(0xFFE05A4A);
   static const Color shortBreak = Color(0xFF3FA46A);
@@ -12,7 +11,6 @@ abstract final class ModeColors {
   static const Color success = Color(0xFF3FA46A);
 }
 
-/// Tema Material 3 premium dark-first untuk aplikasi Ritme.
 abstract final class AppTheme {
   static ThemeData dark() {
     const scheme = ColorScheme(

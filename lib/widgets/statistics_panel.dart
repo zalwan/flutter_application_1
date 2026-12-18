@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../viewmodels/history_viewmodel.dart';
 import 'session_tile.dart' show formatDurationShort;
 
-/// Ringkasan statistik fokus: kartu ringkas dan grafik 7 hari terakhir.
 class StatisticsPanel extends StatelessWidget {
   const StatisticsPanel({super.key});
 

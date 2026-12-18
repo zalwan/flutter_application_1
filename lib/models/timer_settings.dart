@@ -1,6 +1,5 @@
 import 'timer_mode.dart';
 
-/// Pengaturan timer yang disimpan di SharedPreferences.
 class TimerSettings {
   const TimerSettings({
     this.focusMinutes = 25,

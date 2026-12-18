@@ -1,6 +1,5 @@
 import 'timer_mode.dart';
 
-/// Satu sesi Pomodoro yang selesai (data murni, bisa dikirim ke Supabase).
 class PomodoroSession {
   const PomodoroSession({
     required this.id,
@@ -24,12 +23,10 @@ class PomodoroSession {
   final bool completed;
   final DateTime finishedAt;
 
-  /// Koordinat GPS saat sesi dimulai.
   final double? latitude;
   final double? longitude;
   final String? locationLabel;
 
-  /// true bila sudah ter-push ke Supabase (local-first sync).
   final bool synced;
 
   bool get isFocus => mode == TimerMode.focus;

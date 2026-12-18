@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../viewmodels/timer_viewmodel.dart';
 
-/// Tombol utama Start/Pause/Resume dengan transisi ikon halus
-/// ([AnimatedSwitcher]) + tombol Reset & Skip.
 class ControlButtons extends StatelessWidget {
   const ControlButtons({
     super.key,
@@ -13,7 +11,6 @@ class ControlButtons extends StatelessWidget {
 
   final TimerPhase phase;
 
-  /// intent: 'start' | 'pause' | 'resume' | 'reset' | 'skip' | 'again'
   final void Function(String intent) onIntent;
 
   @override
@@ -29,7 +26,6 @@ class ControlButtons extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // Reset
         IconButton.filledTonal(
           tooltip: 'Reset',
           onPressed: phase == TimerPhase.idle ? null : () => onIntent('reset'),
@@ -40,7 +36,6 @@ class ControlButtons extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 18),
-        // Start / Pause / Resume
         ElevatedButton(
           onPressed: () => onIntent(isRunning ? 'pause' : 'start'),
           style: ElevatedButton.styleFrom(
@@ -67,7 +62,6 @@ class ControlButtons extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 18),
-        // Skip
         IconButton.filledTonal(
           tooltip: 'Lewati sesi',
           onPressed: phase == TimerPhase.idle ? null : () => onIntent('skip'),

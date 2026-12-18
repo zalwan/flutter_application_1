@@ -25,16 +25,6 @@ import 'views/home_view.dart';
 import 'views/login_view.dart';
 import 'widgets/welcome_dialog.dart';
 
-/// Composition root aplikasi Ritme.
-///
-/// Alur program:
-/// 1. Inisialisasi binding, locale tanggal Indonesia, notifikasi lokal.
-/// 2. Supabase & Firebase diinisialisasi *bila* kredensial tersedia:
-///    tanpa kredensial aplikasi tetap berjalan penuh dalam mode demo lokal
-///    (local-first), sehingga APK selalu bisa didemokan offline.
-/// 3. Repository (Drift + SharedPreferences) dibuat, lalu ViewModel
-///    di-inject ke View melalui [MultiProvider].
-/// 4. Root widget memilih LoginView / HomeView berdasarkan sesi akun.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID');
@@ -54,7 +44,6 @@ Future<void> main() async {
     await Firebase.initializeApp();
     firebaseReady = true;
   } catch (_) {
-    // google-services.json belum tersedia: FCM nonaktif, app tetap jalan.
     firebaseReady = false;
   }
 
@@ -75,10 +64,6 @@ Future<void> main() async {
     syncService = SupabaseSyncService(localRepository);
   }
 
-  // Kirim token FCM ke Supabase untuk user yang sedang login.
-  // Token bisa didapat sebelum login, jadi registration tidak hanya
-  // bergantung pada onTokenRefresh saat init — lihat juga _AuthGate,
-  // yang memanggil ulang saat userId berubah.
   Future<void> registerTokenForCurrentUser() async {
     final service = syncService;
     if (!supabaseConfigured || service == null) return;
@@ -199,7 +184,6 @@ class RitmeApp extends StatelessWidget {
   }
 }
 
-/// Memilih layar login atau beranda berdasarkan status akun.
 class _AuthGate extends StatefulWidget {
   const _AuthGate({required this.prefs, required this.onAuthChanged});
 
@@ -230,15 +214,12 @@ class _AuthGateState extends State<_AuthGate> with WidgetsBindingObserver {
     }
   }
 
-  // Berubah bersama userId agar token FCM dikirim ulang saat login
-  // sesudahnya (token mungkin sudah didapat sebelum login).
   String? _lastUserId;
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthViewModel>();
 
-    // Sinkronisasi local-first saat pengguna berhasil login ke Supabase.
     final syncService = context.read<SupabaseSyncService?>();
     if (syncService != null && auth.isSignedIn && !auth.isDemoMode) {
       final userId = auth.userId;
